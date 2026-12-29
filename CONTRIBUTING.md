@@ -19,6 +19,8 @@ npm test
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
+PR을 올리면 같은 검사가 자동으로 돕니다. `main`에는 PR로만, 스쿼시 머지로 들어갑니다.
+
 ## 지켜야 할 것
 
 - **적용은 항상 사용자가 누릅니다.** 미리보기 없이 적용하거나 AI가 스스로 적용하게 만들지 않습니다.
