@@ -1,0 +1,115 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/noto-sans-kr";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #171717;
+  --soft: #5f5f5f;
+  --line: #e2e2e2;
+  --stage: #f3f3f3;
+  --dot: #cfcfcf;
+  --press: #171717;
+  --on-press: #fafafa;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --ink: #fafafa;
+  --soft: #a6a6a6;
+  --line: #2a2a2a;
+  --stage: #141414;
+  --dot: #3a3a3a;
+  --press: #ebebeb;
+  --on-press: #171717;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.7 "Plus Jakarta Sans Variable", "Noto Sans KR Variable", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ol, ul, figure, pre { margin: 0; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-color: var(--soft); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: 0.5rem 1rem; }
+.small { font-size: 0.875rem; color: var(--soft); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; font-size: 0.9375rem; }
+.bar a { text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.bar nav { display: flex; align-items: center; gap: 1.5rem; color: var(--soft); }
+.bar nav a:hover, #theme:hover { color: var(--ink); }
+#theme { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; }
+
+.hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem 4rem; align-items: end; padding-block: clamp(3rem, 8vw, 6.5rem) clamp(2.5rem, 5vw, 4rem); }
+h1 { font-size: clamp(2.5rem, 6.6vw, 5rem); font-weight: 700; line-height: 1.16; letter-spacing: -0.045em; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block: 1.5rem 0.9rem; }
+.button { padding: 0.65rem 1.15rem; border: 1px solid var(--press); border-radius: 8px; background: var(--press); color: var(--on-press); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.button:hover { opacity: 0.86; }
+.button.quiet { background: none; border-color: var(--line); color: var(--ink); }
+.button.quiet:hover { opacity: 1; border-color: var(--soft); }
+.button.soon { background: none; border-color: var(--line); color: var(--soft); }
+.button.soon:hover { opacity: 1; }
+
+/* 앱에서 기기 화면 바깥을 채우는 바탕과 같은 점무늬 */
+.stage { padding: clamp(0.75rem, 2.2vw, 1.75rem); border-radius: 12px; background: radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 1rem 1rem var(--stage); }
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: clamp(0.75rem, 2vw, 1.25rem); font-size: 0.9375rem; }
+.request { padding: 0.4rem 0.9rem; border-radius: 8px; background: var(--bg); }
+.toggle { display: flex; flex: none; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.toggle button { padding: 0.25rem 0.8rem; border: 0; border-radius: 5px; background: none; color: var(--soft); font-size: 0.875rem; font-weight: 500; }
+.toggle button[aria-pressed="true"] { background: var(--press); color: var(--on-press); }
+figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+:root[data-theme="light"] .dark, :root[data-theme="dark"] .light, figure[data-view="pc"] .mobile, figure[data-view="mobile"] .pc { display: none; }
+
+main > section:not(.hero, .stage) { padding-top: clamp(4.5rem, 10vw, 8rem); }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+h3 { font-size: 1.0625rem; font-weight: 650; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 2.25rem; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; padding-top: 1rem; border-top: 1px solid var(--ink); }
+.steps li::before { content: counter(step); display: block; margin-bottom: 1.5rem; color: var(--soft); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.steps p { margin-top: 0.4rem; color: var(--soft); font-size: 1rem; }
+
+.split { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem 3rem; }
+.split > * { min-width: 0; }
+.split > div:not(.pair) > * + * { margin-top: 1.5rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+.pair ul { margin-top: 0.75rem; padding: 0; list-style: none; }
+.pair li { padding-block: 0.6rem; border-top: 1px solid var(--line); }
+.list { padding-left: 1.4rem; }
+.list li + li { margin-top: 0.6rem; }
+.list li::marker { color: var(--soft); }
+details { border-block: 1px solid var(--line); padding-block: 0.9rem; }
+summary { cursor: pointer; font-weight: 600; }
+details > * + * { margin-top: 0.9rem; }
+code { font-family: "JetBrains Mono Variable", "Noto Sans KR Variable", monospace; font-size: 0.9em; }
+pre { overflow-x: auto; padding: 0.9rem 1rem; border-radius: 8px; background: var(--stage); }
+
+footer { margin-top: clamp(5rem, 10vw, 8rem); padding-block: 1.75rem 2.5rem; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.875rem; }
+
+@media (max-width: 56rem) {
+  .hero, .split { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 36rem) {
+  .bar .wide { display: none; }
+  .bar nav { gap: 1rem; }
+  .tools { flex-direction: column; align-items: flex-start; }
+  /* 전체를 줄이면 글자를 읽을 수 없어 미리보기 가운데만 보인다. */
+  figure img { height: 24rem; object-fit: cover; object-position: 38% 0; }
+  .steps, .pair { grid-template-columns: 1fr; }
+  .steps li::before { margin-bottom: 0.5rem; }
+}

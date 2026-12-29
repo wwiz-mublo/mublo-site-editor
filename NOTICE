@@ -1,0 +1,30 @@
+MUBLO Site Editor
+Copyright (c) 2026 Mublo
+
+This product is licensed under the MIT License. See LICENSE for the full text.
+
+It includes third-party components. Each remains under its own license.
+
+
+Codex CLI (codex.exe), Apache-2.0, https://github.com/openai/codex
+
+  The installer includes an unmodified Codex executable published by OpenAI.
+  Its license and notice are in licenses/codex.txt and are installed with the
+  app as codex-LICENSE.txt.
+
+Fonts, SIL Open Font License 1.1
+
+  Plus Jakarta Sans   https://github.com/tokotype/PlusJakartaSans
+  Noto Sans KR        https://github.com/notofonts/noto-cjk
+  Noto Serif KR       https://github.com/notofonts/noto-cjk
+  JetBrains Mono      https://github.com/JetBrains/JetBrainsMono
+
+Other npm packages and Rust crates
+
+  `node scripts/notices.mjs` writes every component with its license text to
+  build/THIRD_PARTY_NOTICES.txt. The installer places the same file next to
+  the app.
+
+
+ChatGPT, Codex and OpenAI are trademarks of OpenAI. This project is not
+affiliated with or endorsed by OpenAI.

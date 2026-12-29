@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MUBLO 사이트 에디터</title>
+    <meta name="description" content="글로 요청하면 AI가 MUBLO 사이트의 변경안을 만들고, 실제 화면으로 미리 본 뒤 적용하는 Windows 앱" />
+    <meta property="og:title" content="MUBLO 사이트 에디터" />
+    <meta property="og:description" content="글로 요청하고, 실제 화면으로 미리 보고, 직접 적용합니다." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="../src/assets/logo.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      // 그리기 전에 정해야 밝은 화면이 번쩍이지 않는다.
+      let saved = null;
+      try { saved = localStorage.getItem("site.theme"); } catch {}
+      document.documentElement.dataset.theme = saved ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="bar wrap">
+      <a class="brand" href="./"><img src="../src/assets/logo.png" alt="" width="20" height="20" />MUBLO 사이트 에디터</a>
+      <nav aria-label="바로가기">
+        <a class="wide" href="#install">설치</a>
+        <a class="wide" href="#privacy">AI와 정보</a>
+        <a href="https://github.com/wwiz-mublo/mublo-site-editor">GitHub</a>
+        <button id="theme" type="button" aria-label="라이트·다크 전환">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <h1>글로 요청하면<br />사이트가 바뀝니다</h1>
+        <div>
+          <p>AI가 만든 변경을 실제 사이트 화면으로 먼저 보여 드립니다. 적용은 직접 누르고, 마음이 바뀌면 통째로 되돌립니다.</p>
+          <p class="actions">
+            <span class="button soon">설치 파일은 곧 공개합니다</span>
+            <a class="button quiet" href="https://github.com/wwiz-mublo/mublo-site-editor">소스 보기</a>
+          </p>
+          <p class="small">무료 오픈소스(MIT) · Windows 10·11 · 설치 파일 약 110MB</p>
+        </div>
+      </section>
+
+      <section class="stage wrap" aria-label="앱 화면">
+        <div class="tools">
+          <span class="request">“시작 안내 아래에 이런 분께 추천해요 카드 3개를 넣어 줘”</span>
+          <div class="toggle" role="group" aria-label="미리보기 기기">
+            <button type="button" data-view="pc" aria-pressed="true">PC</button>
+            <button type="button" data-view="mobile" aria-pressed="false">모바일</button>
+          </div>
+        </div>
+        <figure data-view="pc">
+          <img class="light pc" src="../docs/images/app-light.png" width="1440" height="898" alt="가운데에 사이트 미리보기, 오른쪽에 AI와의 대화와 ‘사이트에 적용’ 버튼이 있는 앱 화면" />
+          <img class="dark pc" src="../docs/images/app-dark.png" width="1440" height="898" alt="다크 모드의 앱 화면. 사이트도 다크 모드로 미리 보고 있다" />
+          <img class="light mobile" src="../docs/images/app-mobile-light.png" width="1440" height="898" loading="lazy" alt="사이트를 모바일 너비로 미리 보는 앱 화면" />
+          <img class="dark mobile" src="../docs/images/app-mobile-dark.png" width="1440" height="898" loading="lazy" alt="다크 모드에서 사이트를 모바일 너비로 미리 보는 앱 화면" />
+        </figure>
+      </section>
+
+      <section class="wrap">
+        <h2>요청에서 적용까지</h2>
+        <ol class="steps">
+          <li><h3>적습니다</h3><p>바꾸고 싶은 것을 평소 말로 적습니다. 화면에서 블록을 눌러 “이 블록”이라고 해도 됩니다.</p></li>
+          <li><h3>미리 봅니다</h3><p>방문자가 볼 모습 그대로 열립니다. AI도 그 화면을 보고 요청과 다르면 한 번 고칩니다.</p></li>
+          <li><h3>이어서 고칩니다</h3><p>“제목을 더 크게”처럼 덧붙입니다. 적용하기 전에는 운영 중인 사이트가 바뀌지 않습니다.</p></li>
+          <li><h3>적용합니다</h3><p>대화하며 고친 것이 한 번에 반영되고 기록 하나로 남습니다. 되돌리면 그 묶음 전체가 돌아갑니다.</p></li>
+        </ol>
+      </section>
+
+      <section class="wrap split">
+        <h2>고칠 수 있는 곳</h2>
+        <div class="pair">
+          <div>
+            <h3>지금 됩니다</h3>
+            <ul>
+              <li>블록 만들기, 고치기, 옮기기, 복제, 숨기기, 삭제</li>
+              <li>헤더·푸터 디자인과 새 페이지</li>
+              <li>메뉴와 게시판, 최신글·상품·배너 블록</li>
+              <li>팝업과 FAQ, 약관 표준 초안</li>
+              <li>사이트 이름, 회사 정보, 검색 노출 정보</li>
+              <li>붙인 그림을 로고·배너·이미지 블록에 쓰기</li>
+              <li>스킨 바꾸기</li>
+              <li>라이트·다크 모드에 맞춘 디자인</li>
+            </ul>
+          </div>
+          <div>
+            <h3>아직 안 됩니다</h3>
+            <ul>
+              <li>상품 등록</li>
+              <li>macOS와 Linux</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap split" id="install">
+        <h2>설치하고 연결하기</h2>
+        <div>
+          <p>글로 요청하려면 ChatGPT Plus나 Pro 요금제 계정이 필요합니다. 사이트에는 <strong>앱 연결</strong> 플러그인이 있어야 하며, MUBLO 1.13.0부터 들어 있습니다.</p>
+          <ol class="list">
+            <li><a href="https://github.com/wwiz-mublo/mublo-site-editor/releases">릴리즈</a>에 설치 파일이 올라오면(곧 공개) 내려받아 실행합니다. 관리자 권한은 필요 없습니다.</li>
+            <li>사이트 관리자의 확장 기능에서 <strong>앱 연결</strong>을 켜고, <strong>플러그인 &gt; 앱 연결</strong>에서 앱을 등록합니다.</li>
+            <li>나온 사이트 주소, 클라이언트 ID, 비밀값을 앱에 넣습니다.</li>
+            <li>앱의 <strong>설정 &gt; AI</strong>에서 ChatGPT로 로그인합니다.</li>
+          </ol>
+          <details>
+            <summary>“Windows의 PC 보호” 창이 뜨나요?</summary>
+            <p>아직 코드 서명을 하지 않아 나오는 경고입니다. GitHub 릴리즈에서 받은 파일이 맞으면 <strong>추가 정보 &gt; 실행</strong>을 누르세요. 파일이 바뀌지 않았는지는 PowerShell에서 아래 값을 릴리즈의 <code>SHA256SUMS.txt</code>와 비교하면 됩니다.</p>
+            <pre><code>Get-FileHash .\MUBLO-Site-Editor_{{version}}_x64-setup.exe</code></pre>
+            <p>Windows 11의 스마트 앱 컨트롤이 켜져 있으면 서명 없는 앱이 막힐 수 있습니다.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="wrap split" id="privacy">
+        <h2>AI와 내 정보</h2>
+        <div>
+          <p>앱은 자체 서버 없이 연결한 사이트, 그리고 AI를 쓸 때 OpenAI와 통신합니다. 앱을 켤 때는 GitHub에서 업데이트가 있는지 확인합니다.</p>
+          <div class="pair">
+            <div>
+              <h3>OpenAI로 보냅니다</h3>
+              <ul>
+                <li>요청한 글과 이번 대화</li>
+                <li>보고 있는 화면의 내용과 사진</li>
+                <li>메뉴, 게시판, 회사 정보 같은 사이트 설정</li>
+              </ul>
+            </div>
+            <div>
+              <h3>보내지 않습니다</h3>
+              <ul>
+                <li>사이트의 클라이언트 ID와 비밀값</li>
+                <li>이 PC의 파일</li>
+              </ul>
+            </div>
+          </div>
+          <p>사이트에 로그인해 회원 정보나 주문 내역을 열어 두면 사진에 담깁니다. 다른 화면으로 옮긴 뒤 요청해 주세요. <a href="https://github.com/wwiz-mublo/mublo-site-editor/blob/main/PRIVACY.md">개인정보 안내 전체 보기</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>MIT 라이선스 · <a href="https://github.com/wwiz-mublo/mublo">MUBLO 프레임워크</a> · <a href="https://github.com/wwiz-mublo/mublo-site-editor/issues">문의와 버그</a></p>
+      <p>ChatGPT와 Codex는 OpenAI의 상표입니다. 이 앱은 OpenAI가 만들거나 보증하지 않습니다.</p>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
