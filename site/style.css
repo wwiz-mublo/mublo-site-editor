@@ -62,8 +62,6 @@ h1 { font-size: clamp(2.5rem, 6.6vw, 5rem); font-weight: 700; line-height: 1.16;
 .button:hover { opacity: 0.86; }
 .button.quiet { background: none; border-color: var(--line); color: var(--ink); }
 .button.quiet:hover { opacity: 1; border-color: var(--soft); }
-.button.soon { background: none; border-color: var(--line); color: var(--soft); }
-.button.soon:hover { opacity: 1; }
 
 /* 앱에서 기기 화면 바깥을 채우는 바탕과 같은 점무늬 */
 .stage { padding: clamp(0.75rem, 2.2vw, 1.75rem); border-radius: 12px; background: radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 1rem 1rem var(--stage); }
