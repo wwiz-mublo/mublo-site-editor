@@ -8,11 +8,12 @@ import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGrou
 import {Spinner} from "@/components/ui/spinner";
 
 /** 채팅으로 요청할 수 있는지. 못 하면 그 이유 */
-export type AiState = "ready" | "checking" | "failed" | "signedOut" | "notAllowed";
+export type AiState = "ready" | "checking" | "failed" | "signedOut" | "notAllowed" | "noSite";
 
 const blocked: Record<Exclude<AiState, "ready" | "checking">, string> = {
   failed: "AI를 쓸 수 있는지 확인하지 못했습니다.",
   signedOut: "채팅으로 요청하려면 ChatGPT에 로그인해 주세요.",
+  noSite: "ChatGPT에 로그인되어 있습니다. 사이트를 연결하면 바로 요청할 수 있습니다.",
   notAllowed: "이 앱은 보기만 허용되어 있습니다. 고치려면 사이트 관리자의 플러그인 > 앱 연결에서 권한을 바꾸고 앱을 다시 시작해 주세요.",
 };
 

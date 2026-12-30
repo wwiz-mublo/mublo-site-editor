@@ -86,6 +86,28 @@ test("사이트가 없으면 연결 화면에서 시작하고, 연결하면 그 
   expect(calls("open_site_view")[0]).toEqual({id: "1", path: "/", previewUrl: undefined});
 });
 
+test("사이트가 없어도 앱을 둘러보고 ChatGPT에 먼저 로그인할 수 있다", async () => {
+  handlers.list_sites = () => [];
+  let signed = false;
+  handlers.check_update = () => ({version: "1.2.3", notes: ""});
+  handlers.ai_account = () => ({signed_in: signed, email: "me@a.example", registered: false});
+  handlers.ai_login = () => { signed = true; return {signed_in: true, email: "me@a.example", registered: true}; };
+  render(<App />);
+  await screen.findByRole("heading", {name: "사이트 연결"});
+  for (const name of ["메인 화면", "블록 고르기", "새로고침"]) expect((await button(name) as HTMLButtonElement).disabled, name).toBe(true);
+
+  await press("AI 설정 열기");
+  await press("ChatGPT로 로그인");
+  await screen.findByText("me@a.example");
+  fireEvent.click(await screen.findByRole("tab", {name: /^사이트 연결/}));
+  await screen.findByText("연결한 사이트 0개");
+  await press("설정 닫기");
+  await screen.findByText(/사이트를 연결하면 바로 요청할 수 있습니다/);
+  await openSettings("업데이트");
+  await screen.findByText(/1\.2\.3 버전으로 업데이트할 수 있습니다/);
+  expect(calls("open_site_view")).toHaveLength(0);
+});
+
 test("연결에 실패하면 이유와 다음 할 일을 보여 주고 입력을 남긴다", async () => {
   handlers.list_sites = () => [];
   handlers.connect_site = () => { throw {code: "SITE_EDITOR_UNAVAILABLE", message: "연결을 켜지 않았습니다."}; };

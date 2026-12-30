@@ -22,6 +22,7 @@ import {canRewrite, textOperation, textsOf} from "./texts";
 import {Brand, WindowControls} from "./TitleBar";
 import {UpdatePanel, type Update} from "./UpdatePanel";
 import {useAccount} from "./useAccount";
+import {useAiOptions} from "./useAiOptions";
 import {useChanges, type Reviewer} from "./useChanges";
 import {Button} from "@/components/ui/button";
 import {Spinner} from "@/components/ui/spinner";
@@ -36,11 +37,6 @@ interface Props {
   onSitesChanged: () => void;
   onReorderSites: (sites: Site[]) => Promise<void>;
 }
-
-/** 사이트가 거절한 변경안을 AI 에 다시 만들게 할지. 사용량이 더 들어 기본은 끈다. */
-const RETRY_KEY = "ai.retry";
-/** AI 가 만든 화면을 스스로 확인할지. 끄지 않으면 켜져 있다. */
-const REVIEW_KEY = "ai.review";
 
 /** 사이트 화면이 열리기를 기다리는 시간 */
 const LOAD_LIMIT = 20_000;
@@ -67,8 +63,8 @@ export function Workspace({site, sites, update, onSelectSite, onSitesChanged, on
 
   const state = useAccount();
   const {account, loadError: accountError, load: loadAccount} = state;
-  const [retry, setRetry] = useState(() => localStorage.getItem(RETRY_KEY) === "1");
-  const [review, setReview] = useState(() => localStorage.getItem(REVIEW_KEY) !== "0");
+  const options = useAiOptions();
+  const {retry, review} = options;
 
   const [settings, setSettings] = useState<SettingsMenu | null>(null);
   /** 설정 창을 닫고 사이트 화면이 다시 보이면 끝난다. */
@@ -316,9 +312,7 @@ export function Workspace({site, sites, update, onSelectSite, onSitesChanged, on
 
       <SettingsDialog menu={settings} onMenu={setSettings} updatable={Boolean(update.found)} panels={{
         general: <GeneralPanel />,
-        ai: <AiPanel state={state} busy={Boolean(changes.current)}
-          retry={retry} onRetryChange={(next) => { setRetry(next); localStorage.setItem(RETRY_KEY, next ? "1" : "0"); }}
-          review={review} onReviewChange={(next) => { setReview(next); localStorage.setItem(REVIEW_KEY, next ? "1" : "0"); }} />,
+        ai: <AiPanel state={state} busy={Boolean(changes.current)} {...options} />,
         site: <SitePanel sites={sites} current={site} onConnected={siteConnected} onRemoved={onSitesChanged} onReorder={onReorderSites} />,
         update: <UpdatePanel update={update} />,
       }} />
