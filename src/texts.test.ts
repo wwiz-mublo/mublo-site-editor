@@ -31,3 +31,12 @@ test("다시 저장하면 지워지는 것이 있는 블록은 막는다", () =>
   }
   expect(canRewrite(row("<p>글</p>"), [{content_type: "html", editable: true}])).toBe(false);
 });
+
+test("외부 링크는 사이트가 남긴다고 알린 것만 고칠 수 있다", () => {
+  const link = (url: string, links?: string[]) => canRewrite(row(`<a href="${url}">x</a>`), types.map((type) => ({...type, rules: {...type.rules, links}})));
+  expect(link("https://a.example/b?c=1#d", ["/", "https://"])).toBe(true);
+  expect(link("https://a.example", ["/"])).toBe(false);
+  for (const url of ["http://a.example", "//a.example", "javascript:alert(1)", "https://a.example@b.example"]) {
+    expect(link(url, ["/", "https://"]), url).toBe(false);
+  }
+});

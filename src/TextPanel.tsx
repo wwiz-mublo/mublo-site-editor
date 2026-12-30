@@ -34,7 +34,7 @@ export function TextPanel({title, texts, allowed, onSave, onClose}: Props) {
           <Button className="sticky bottom-0 shrink-0" disabled={!changed} onClick={() => onSave(edits)}>미리보기</Button>
         </>
       ) : (
-        <p className="text-sm leading-relaxed text-muted-foreground">이 블록에는 여기서 저장하면 지워질 수 있는 코드나 외부 링크가 있습니다. 글은 사이트 관리자에서 고치거나, 대화에서 AI에 요청해 주세요.</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">이 블록에는 여기서 저장하면 지워질 수 있는 코드나 링크가 있습니다. 글은 사이트 관리자에서 고치거나, 대화에서 AI에 요청해 주세요.</p>
       )}
     </SidePanel>
   );

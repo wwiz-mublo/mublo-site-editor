@@ -264,7 +264,7 @@ const FRAME_RULES = `- 헤더·푸터는 모든 화면에 나온다. frames.head
   헤더에는 <button id="mubloPanelToggle"> 와 따로 선 줄의 {{mobile_panel}} 이 꼭 한 쌍으로, 푸터에는 {{theme_switch}} 가 꼭 있어야 한다. 가장 바깥 요소의 class 는 mublo-header, mublo-footer 를 지킨다.
   {{이름}} 토큰은 frames.tokens 에 있는 것만 쓴다. kind 가 slot 이면(메뉴·로그인 영역 등) 다른 글자 없이 따로 선 줄에, variable 이면(사이트 이름·회사 정보 등) 글자 안이나 alt·title·aria-label·placeholder·href 속성에만 쓴다.
   메뉴 이름과 순서는 menu 도구로, 사이트 이름은 site.update, 회사 정보는 company.update 로 바꾼다. 헤더·푸터에는 토큰이 알아서 보여 준다. 토큰 자리에 글을 직접 적어 넣지 않는다.
-  script·on* 속성·form·input·svg·iframe 은 빠진다. 이미지 src 는 /storage/ 경로나 {{logo_url}}·{{logo_mobile_url}} 만. CSS 의 속성·선택자·@규칙은 content_types 의 html 에 있는 rules 를 똑같이 따른다(한쪽 선은 border-bottom 대신 border-style 과 border-width 나 box-shadow 로).
+  script·on* 속성·form·input·svg·iframe 은 빠진다. 링크는 / 로 시작하는 사이트 안 주소만, 이미지 src 는 /storage/ 경로나 {{logo_url}}·{{logo_mobile_url}} 만. CSS 의 속성·선택자·@규칙은 content_types 의 html 에 있는 rules 를 똑같이 따른다(한쪽 선은 border-bottom 대신 border-style 과 border-width 나 box-shadow 로).
   has_js 가 true 면 운영자 스크립트가 기대고 있을 수 있으니 id·클래스 이름을 바꾸지 않는다. html_truncated 가 true 면 고치지 말고 사이트 관리자의 블록 에디터를 안내한다.
   "원래대로", "스킨으로 되돌려" 는 frame.revert. 헤더 위에 띠나 공지를 더하는 요청은 헤더를 고치지 말고 topbar 자리에 블록을 넣는다.
 `;
@@ -322,6 +322,8 @@ ${tools.map((t) => `- ${t.tool} target ${t.target} input ${t.input} — ${t.summ
 - html_truncated 가 true 인 칸은 내용 일부만 보인다. 그 칸의 HTML 은 고치지 말고(이동·숨김·삭제·복제는 된다), 꼭 필요하면 새로 만든다.
 - has_include 가 true 인 행, locked 메뉴의 주소, system 메뉴 제거는 하지 않는다.
 - content_types 의 html 에 rules 가 있으면 거기 있는 태그·CSS 속성·@규칙만 쓴다. 그 밖의 것은 사이트가 지우거나 그 블록의 CSS 를 통째로 버려 화면이 깨진다.
+  링크 주소는 rules 의 links 에 있는 것으로 시작해야 한다. links 가 없으면 / 로 시작하는 사이트 안 주소만 된다. 외부 주소는 요청이나 지금 내용에 있는 것만 쓰고 지어내지 않는다.
+  쓸 수 없는 외부 링크를 요청하면 HTML 블록에는 넣을 수 없다고 답에 알린다.
   라이트·다크 모드 요청은 rules 의 dark_mode 를 따른다. 그 규칙이 없으면 이 사이트에서는 아직 할 수 없다고 말한다.
   겹쳐 놓을 때는 position 대신 display:grid 로 같은 칸(grid-column:1;grid-row:1)에 둔다. 움직임은 요청할 때만 쓴다.
 - 선택지(tool_options)가 있는 값(스킨·레이아웃·게시판 그룹 등)은 그 안에서만 고른다.

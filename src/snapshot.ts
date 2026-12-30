@@ -18,7 +18,8 @@ export interface Snapshot {
 interface ContentType {
   content_type: string;
   editable: boolean;
-  rules?: {elements?: string[]};
+  /** links: 링크로 남는 주소의 시작. 없는 MUBLO(1.13.0)는 사이트 안 주소만 남긴다. */
+  rules?: {elements?: string[]; links?: string[]};
   items?: {candidates?: unknown[]; more?: boolean};
 }
 

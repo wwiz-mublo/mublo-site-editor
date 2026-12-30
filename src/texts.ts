@@ -36,15 +36,20 @@ export function textsOf(row: Row): TextField[] {
   })));
 }
 
-/** 다시 저장하면 사이트가 알리지 않고 지우는 것이 있으면 false. 스크립트, 외부 링크와 이미지, id 등. */
+/** 사이트가 남기는 외부 링크(mublo 의 AiHtmlSanitizer 와 같다). */
+const EXTERNAL_LINK = /^https:\/\/[a-z0-9][a-z0-9.-]*(:\d{1,5})?([/?#][^\s\\]*)?$/i;
+
+/** 다시 저장하면 사이트가 알리지 않고 지우는 것이 있으면 false. 스크립트, 허용하지 않는 링크와 이미지, id 등. */
 export function canRewrite(row: Row, types: Snapshot["content_types"]): boolean {
-  const allowed = types.find((t) => t.content_type === "html")?.rules?.elements;
+  const rules = types.find((t) => t.content_type === "html")?.rules;
+  const allowed = rules?.elements;
+  const external = rules?.links?.includes("https://");
   return Boolean(allowed) && row.columns.every(({html}) => !html || [...parse(html).body.querySelectorAll("*")].every((element) => {
     const link = element.getAttribute("href");
     const image = element.getAttribute("src");
     return allowed!.includes(element.localName)
       && !element.getAttributeNames().some((name) => /^(id|hidden|target|srcset|on.*|data-.*)$/.test(name))
-      && (link === null || /^\/(?!\/)/.test(link))
+      && (link === null || /^\/(?!\/)/.test(link) || (external && EXTERNAL_LINK.test(link)))
       && (image === null || image.startsWith("/storage/"));
   }));
 }
