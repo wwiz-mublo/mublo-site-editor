@@ -13,6 +13,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: 바뀐 파일
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rust: ${{ steps.files.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          files=$(git diff --name-only --no-renames "$BASE...$HEAD")
+          echo "$files"
+          # 문서와 소개 페이지 밖의 파일이 하나라도 있으면 Rust 도 검사한다.
+          if grep -qvE '^(docs|site)/|\.md$' <<< "$files"; then rust=true; else rust=false; fi
+          echo "rust=$rust" | tee -a "$GITHUB_OUTPUT"
+
   web:
     name: 화면
     runs-on: windows-latest
@@ -30,6 +53,10 @@ jobs:
 
   rust:
     name: Rust
+    needs: changes
+    # 머지에 꼭 필요한 검사다. on.paths 로 빼면 끝나지 않은 것으로 남아 머지가 막히지만, 건너뛴 작업은 통과로 친다.
+    # 바뀐 파일을 알아내지 못했으면 건너뛰지 않는다.
+    if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
