@@ -194,6 +194,53 @@ test("사이트를 더하거나 접속 정보를 바꿔도 하던 미리보기�
   expect(calls("preview_change_set")).toHaveLength(1);
 });
 
+test("사이트 순서를 끌거나 화살표 키로 바꾸면 바로 저장하고 드롭다운도 따라 바뀐다", async () => {
+  let saved = ["a", "b", "c"].map((name) => ({id: name, origin: `https://${name}.example`}));
+  let broken = false;
+  handlers.list_sites = () => saved;
+  handlers.reorder_sites = ({ids}) => {
+    if (broken) throw {code: "STORE_FAILED", message: "저장하지 못했습니다."};
+    saved = ids.map((id: string) => saved.find((s) => s.id === id)!);
+  };
+  render(<App />);
+  await requestBlock(2, "숨기기");
+  await button("사이트에 적용");
+  await openSettings("사이트 연결");
+  const handle = (host: string) => screen.findByRole("button", {name: new RegExp(`^순서 바꾸기: ${host}`)});
+  const shown = () => within(screen.getByRole("list", {name: "연결한 사이트"})).getAllByRole("listitem").map((li) => li.textContent?.[0]).join("");
+
+  // 줄 높이 40 으로 놓인 목록
+  Element.prototype.setPointerCapture = () => {};
+  const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    return new DOMRect(0, this.tagName === "LI" ? [...this.parentElement!.children].indexOf(this) * 40 : 0, 100, 40);
+  });
+  const grip = await handle("a.example");
+  fireEvent.pointerDown(grip, {button: 0, clientY: 20});
+  fireEvent.pointerMove(grip, {clientY: 65});
+  expect(calls("reorder_sites")).toHaveLength(0);
+  fireEvent.pointerMove(grip, {clientY: 500});
+  fireEvent.pointerUp(grip);
+  rect.mockRestore();
+  expect(shown()).toBe("bca");
+  expect(calls("reorder_sites")).toEqual([{ids: ["b", "c", "a"]}]);
+
+  fireEvent.keyDown(await handle("a.example"), {key: "ArrowUp"});
+  expect(shown()).toBe("bac");
+  fireEvent.keyDown(await handle("b.example"), {key: "ArrowUp"});
+  expect(calls("reorder_sites")).toHaveLength(2);
+
+  broken = true;
+  fireEvent.keyDown(await handle("c.example"), {key: "ArrowUp"});
+  await screen.findByText("저장하지 못했습니다.");
+  expect(shown()).toBe("bac");
+
+  await press("설정 닫기");
+  await button("사이트에 적용");
+  expect(calls("preview_change_set")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("combobox", {name: "사이트"}));
+  expect((await screen.findAllByRole("option")).map((o) => o.textContent)).toEqual(["b.example", "a.example", "c.example"]);
+});
+
 test("다시 켜면 마지막에 보던 사이트를 열고, 그 사이트가 없으면 첫 사이트를 연다", async () => {
   const other = {id: "2", origin: "https://b.example"};
   handlers.list_sites = () => [site, other];

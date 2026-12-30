@@ -34,6 +34,7 @@ interface Props {
   onSelectSite: (id: string) => void;
   /** 사이트를 더하거나 지웠다. 이 사이트가 남아 있으면 하던 작업은 그대로 둔다. */
   onSitesChanged: () => void;
+  onReorderSites: (sites: Site[]) => Promise<void>;
 }
 
 /** 사이트가 거절한 변경안을 AI 에 다시 만들게 할지. 사용량이 더 들어 기본은 끈다. */
@@ -50,7 +51,7 @@ function deferred() {
   return {done, finish};
 }
 
-export function Workspace({site, sites, update, onSelectSite, onSitesChanged}: Props) {
+export function Workspace({site, sites, update, onSelectSite, onSitesChanged, onReorderSites}: Props) {
   const [connection, setConnection] = useState<Connection | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -310,7 +311,7 @@ export function Workspace({site, sites, update, onSelectSite, onSitesChanged}: P
         ai: <AiPanel state={state} busy={Boolean(changes.current)}
           retry={retry} onRetryChange={(next) => { setRetry(next); localStorage.setItem(RETRY_KEY, next ? "1" : "0"); }}
           review={review} onReviewChange={(next) => { setReview(next); localStorage.setItem(REVIEW_KEY, next ? "1" : "0"); }} />,
-        site: <SitePanel sites={sites} current={site} onConnected={siteConnected} onRemoved={onSitesChanged} />,
+        site: <SitePanel sites={sites} current={site} onConnected={siteConnected} onRemoved={onSitesChanged} onReorder={onReorderSites} />,
         update: <UpdatePanel update={update} />,
       }} />
     </div>

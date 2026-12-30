@@ -1,5 +1,5 @@
 import {useEffect, useState, type ReactNode} from "react";
-import {listSites, toAppError, type AppError, type Site} from "./api";
+import {listSites, reorderSites, toAppError, type AppError, type Site} from "./api";
 import {ConnectForm} from "./ConnectForm";
 import {ErrorNotice} from "./ErrorNotice";
 import {Brand, WindowControls} from "./TitleBar";
@@ -36,6 +36,17 @@ export function App() {
     }
   }
   useEffect(() => { void load(); }, []);
+
+  /** 화면부터 바꾸고 저장한다. 저장하지 못하면 저장된 순서로 되돌린다. */
+  async function reorder(next: Site[]) {
+    setSites(next);
+    try {
+      await reorderSites(next.map((s) => s.id));
+    } catch (reason) {
+      await load();
+      throw reason;
+    }
+  }
   useEffect(() => { if (current) localStorage.setItem(SITE_KEY, current); }, [current]);
 
   if (error) return <Plain><ErrorNotice error={error} /></Plain>;
@@ -44,7 +55,7 @@ export function App() {
   const site = sites.find((s) => s.id === current);
   if (site) {
     return (
-      <Workspace key={site.id} site={site} sites={sites} update={update} onSelectSite={setCurrent} onSitesChanged={() => void load()} />
+      <Workspace key={site.id} site={site} sites={sites} update={update} onSelectSite={setCurrent} onSitesChanged={() => void load()} onReorderSites={reorder} />
     );
   }
   return (

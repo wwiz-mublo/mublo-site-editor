@@ -41,6 +41,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::list_sites,
+            commands::reorder_sites,
             commands::connect_site,
             commands::check_site,
             commands::remove_site,

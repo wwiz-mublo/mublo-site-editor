@@ -37,6 +37,8 @@ export interface AppError {
 }
 
 export const listSites = () => invoke<Site[]>("list_sites");
+/** 목록 순서를 저장한다. */
+export const reorderSites = (ids: string[]) => invoke<void>("reorder_sites", {ids});
 export const connectSite = (url: string, clientId: string, secret: string) =>
   invoke<{site: Site; connection: Connection}>("connect_site", {url, clientId, secret});
 export const checkSite = (id: string) => invoke<Connection>("check_site", {id});
