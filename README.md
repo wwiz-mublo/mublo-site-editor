@@ -30,7 +30,7 @@
 
 ## 설치
 
-> 지금은 공개 베타입니다. 불편한 점은 [이슈](https://github.com/wwiz-mublo/mublo-site-editor/issues)로 알려 주세요.
+> 불편한 점은 [이슈](https://github.com/wwiz-mublo/mublo-site-editor/issues)로 알려 주세요.
 
 1. [릴리즈](https://github.com/wwiz-mublo/mublo-site-editor/releases/latest)에서 `MUBLO-Site-Editor_…_x64-setup.exe`를 내려받습니다.
 2. 실행합니다. 관리자 권한은 필요 없습니다. 설치 파일은 약 110MB, 설치 후에는 약 440MB입니다. 기본 설치 폴더는 `%LOCALAPPDATA%\MubloSiteEditor`입니다.
