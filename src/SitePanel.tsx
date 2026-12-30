@@ -126,14 +126,14 @@ function SiteDetail({site, viewing, onBack, onReconnect, onRemoved}: {site: Site
             {viewing && " 지금 보는 사이트라서 적용하지 않은 미리보기와 대화도 사라집니다."}
           </p>
           <div className="flex gap-2">
-            <Button variant="destructive" onClick={() => void remove()}>지우기</Button>
+            <Button variant="destructive" className="border-destructive/30" onClick={() => void remove()}>지우기</Button>
             <Button variant="outline" onClick={() => setConfirming(false)}>취소</Button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={onReconnect}>접속 정보 바꾸기</Button>
-          <Button variant="destructive" onClick={() => setConfirming(true)}>이 PC에서 지우기</Button>
+          <Button variant="destructive" className="border-destructive/30" onClick={() => setConfirming(true)}>이 PC에서 지우기</Button>
         </div>
       )}
       {error && <ErrorNotice error={error} />}
