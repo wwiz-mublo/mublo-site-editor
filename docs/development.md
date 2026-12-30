@@ -33,7 +33,7 @@ npm run site:dev                           # 소개 페이지
 
 앱은 켤 때 GitHub의 최신 릴리즈를 확인해 알리고, 설치 파일을 받아 두기까지만 한다(`update.rs`). 받은 파일은 GitHub이 릴리즈 파일마다 주는 SHA-256(`digest`)과 비교한다. 받는 중에 깨지거나 바뀐 것은 걸러 내지만, 릴리즈 자체가 바뀐 것은 알 수 없으므로 저장소 권한을 잘 지킨다.
 
-1. `package.json` 과 `src-tauri/Cargo.toml` 의 버전을 올리고, `CHANGELOG.md` 의 `[Unreleased]` 를 그 버전으로 바꾼다.
+1. `package.json` 과 `src-tauri/Cargo.toml` 의 버전을 올리고, `CHANGELOG.md` 의 `[Unreleased]` 를 그 버전으로 바꾼다. `docs/guide/install.md` 의 버전 표에도 한 줄 더한다. 소개 페이지가 이 둘에서 버전 정보를 읽으며, 빠지면 빌드가 멈춘다.
 2. `npm run package` 를 실행한다.
 3. 태그 `v<버전>` 으로 릴리즈를 만들어 `release/` 의 파일을 모두 올린다. 앱이 이름으로 찾으므로 파일 이름을 바꾸지 않는다. 릴리즈 글이 앱의 업데이트 창에 그대로 나온다. pre-release 로 표시하면 앱이 알리지 않는다.
 

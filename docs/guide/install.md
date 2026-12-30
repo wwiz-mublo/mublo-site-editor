@@ -13,6 +13,17 @@ ChatGPT 계정이 없어도 앱을 쓸 수는 있습니다. 블록을 눌러 옮
 
 macOS와 Linux용은 아직 없습니다.
 
+## 앱과 MUBLO 버전
+
+| 앱 | 필요한 MUBLO |
+|---|---|
+| 0.3.0 | 1.13.0 이상 |
+| 0.2.0 | 1.13.0 이상 |
+
+MUBLO가 1.13.0보다 낮으면 관리자에 **앱 연결** 플러그인이 없어 앱을 연결할 수 없습니다. [MUBLO 릴리즈](https://github.com/wwiz-mublo/mublo/releases)를 보고 사이트를 먼저 업데이트하세요.
+
+할 수 있는 작업은 사이트의 MUBLO가 정합니다. MUBLO를 업데이트하면 앱은 그대로여도 할 수 있는 일이 늘어날 수 있습니다.
+
 ## 내려받기
 
 [최신 릴리즈](https://github.com/wwiz-mublo/mublo-site-editor/releases/latest)의 **Assets**에서 `MUBLO-Site-Editor_버전_x64-setup.exe`를 내려받습니다. 파일은 약 110MB입니다.
