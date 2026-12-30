@@ -27,7 +27,7 @@ npm run site:dev                           # 소개 페이지
   - Codex 자료는 `%LOCALAPPDATA%\com.mublo.site-editor\codex` 에 따로 두어 사용자가 쓰는 Codex와 섞이지 않는다.
   - 사이트 목록은 `%LOCALAPPDATA%\com.mublo.site-editor\app.db`, 접속 정보는 Windows 자격 증명 관리자에 둔다.
 - `src-tauri/installer.nsh` — 제거할 때 앱 자료 삭제를 고르면 `--forget` 으로 앱을 불러 자격 증명 관리자의 값도 지운다. 기본 설치 폴더 이름(`MubloSiteEditor`)도 여기서 정한다. Tauri에는 제품 이름과 따로 정하는 설정이 없다.
-- `site/` — GitHub Pages 소개 페이지. `main` 에 올리면 자동으로 게시된다.
+- `site/` — GitHub Pages 소개 페이지. `main` 에 올리면 자동으로 게시된다. 사용 설명서는 `docs/guide/` 의 마크다운으로 만들며(`site/guide.ts`), 차례는 그 폴더의 `README.md` 목차를 따른다. 글을 고친 뒤에는 `npm run site:dev` 를 다시 켠다.
 
 ## 릴리즈
 

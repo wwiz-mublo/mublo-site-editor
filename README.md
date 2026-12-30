@@ -2,7 +2,7 @@
 
 **글로 요청하면 사이트가 바뀝니다. 적용은 미리 보고 직접 누릅니다.**
 
-*[소개 페이지](https://wwiz-mublo.github.io/mublo-site-editor/)*
+*[소개 페이지](https://wwiz-mublo.github.io/mublo-site-editor/) · [사용 설명서](https://wwiz-mublo.github.io/mublo-site-editor/guide/)*
 
 [MUBLO](https://github.com/wwiz-mublo/mublo)로 만든 사이트를 고치는 Windows 앱입니다. "메인 위쪽에 신상품 소개를 넣어 줘"처럼 적으면 AI가 변경안을 만들고, 실제 사이트 모습으로 미리 보여 줍니다. 마음에 들면 적용하고, 아니면 이어서 고치거나 버립니다.
 
