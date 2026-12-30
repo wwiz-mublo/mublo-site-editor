@@ -48,6 +48,7 @@ test("바뀐 것이 다른 화면에만 보이면 그 화면의 주소를 준다
   expect(landingOf(from, [op("page.add"), op("block.add")], {op_01: {url: "/p/new"}})).toBe("/p/new");
   expect(landingOf(from, [op("page.add")], {op_01: {url: "//evil.example"}})).toBeUndefined();
   expect(landingOf(from, [op("page.update", {page: 9})])).toBe("/p/about");
+  expect(landingOf(from, [op("menu_list.update", {list: "footer"}), op("page.update", {page: 9})])).toBeUndefined();
   expect(landingOf(from, [op("company.update"), op("policy.update", {policy: 2})])).toBe("/policy/view/privacy");
   expect(landingOf(from, [op("faq_category.add"), op("faq.add")])).toBe("/faq");
   expect(landingOf(from, [op("popup.add")])).toBe("/");

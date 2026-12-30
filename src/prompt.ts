@@ -194,6 +194,12 @@ function contextOf(snapshot: Snapshot, connection: Connection, focus: Focus, lim
     menus: snapshot.menus.map(({placement_id, menu_code, parent_code, depth, label, url, is_active, system, locked}) => ({
       placement_id, menu_code, parent_code, depth, label, url, is_active, system: system || undefined, locked: locked || undefined,
     })),
+    menu_lists: snapshot.menu_lists && {
+      ...snapshot.menu_lists,
+      items: snapshot.menu_lists.items.map(({item_id, label, url, visibility, is_active, pair_code}) => ({
+        item_id, label, url, visibility: visibility === "all" ? undefined : visibility, is_active: is_active ? undefined : false, pair_code: pair_code ?? undefined,
+      })),
+    },
     boards: snapshot.boards && {
       groups: snapshot.boards.groups,
       boards: snapshot.boards.boards.map(({board_id, board_slug, board_name, group_id, is_active, settings}) => ({
@@ -273,6 +279,14 @@ const NO_FRAME_RULES = `- 헤더·푸터의 디자인이나 HTML(로고 효과, 
   도구로 되는 것(메뉴 항목, 회사 정보, 스킨 선택, 헤더 위 최상단 바 등)은 그대로 한다.
 `;
 
+const MENU_LIST_RULES = `- 푸터 메뉴와 유틸리티 메뉴(헤더 위쪽의 로그인 등)는 메인 메뉴(menus)와 다른 목록이다. menu_lists 의 footer·utility 가 지금 순서대로의 item_id 이고, 이름과 주소는 menu_lists.items 에 있다. 헤더·푸터 HTML 의 {{menu_footer}}·{{menu_utility}} 자리에 나온다.
+  menu_list.update target {"list":"footer"} 의 items 에 고친 목록 "전체"를 준다. 빠뜨린 항목은 목록에서 빠지므로 요청하지 않은 항목(특히 이용약관·개인정보처리방침)은 그대로 둔다. pair_code 가 같은 항목은 함께 넣고 뺀다.
+  items 에 없는 새 링크만 {"label":"이름","url":"/경로"} 로 넣는다. 같은 변경안에서 menu.add 로 만든 메뉴는 {"$ref":"op_01.result.item_id"} 로 넣는다.
+`;
+
+const NO_MENU_LIST_RULES = `- 푸터 메뉴와 유틸리티 메뉴(헤더 위쪽의 로그인 등)의 항목은 이 사이트에서는 여기서 볼 수도 고칠 수도 없다. 그런 요청이면 메인 메뉴나 푸터 HTML 을 대신 고치지 말고, 사이트 관리자의 메뉴 관리 화면에 있는 푸터 메뉴·유틸리티 메뉴 탭에서 바꿀 수 있다고 안내한다.
+`;
+
 const PAGE_RULES = `- 새 페이지: page.add(page_code 는 영문 소문자·숫자·하이픈, 주소는 /p/page_code) 뒤에 block.add 의 slot {"page_id":{"$ref":"op_01.result.page_id"}} 로 본문을 넣는다.
   메인 메뉴에도 보이게 하려면 page.add 의 menu {"parent":null}(1차 메뉴) 나 {"parent":배치ID} 를 준다. 같은 페이지를 menu.add 로 또 넣지 않는다. 메뉴에 넣을지 말하지 않았으면 넣지 않고 reply 에 알린다.
 `;
@@ -338,7 +352,7 @@ ${canPlace(connection) ? IMAGE_RULES : NO_IMAGE_RULES}- 화면에 대한 말은 
   미리보기는 매번 새로 열리므로 캐시나 새로고침을 권하지 않는다. 운영자에게 개발 도구나 코드를 확인하라고 하지 않는다.
 - 요청의 핵심을 도구나 규칙 때문에 할 수 없으면 비슷한 것을 만들어 놓고 된 것처럼 말하지 않는다. operations 를 비우고, 안 되는 이유와 할 수 있는 대안을 말한 뒤 그렇게 할지 묻는다.
   일부만 할 수 없으면 되는 만큼 만들고, 빠진 것을 reply 첫 문장에 쓴다.
-${has("frame.update") ? FRAME_RULES : NO_FRAME_RULES}${has("page.add") ? PAGE_RULES : ""}${has("policy.update") ? POLICY_RULES : ""}- extensions 는 배너·팝업·FAQ 처럼 확장이 내놓은 자료다. 그 도구의 target 에는 거기 있는 ID 만 쓴다. *_preview 는 본문 앞부분만이니, 본문을 고칠 때는 새 본문 전체를 준다.
+${has("frame.update") ? FRAME_RULES : NO_FRAME_RULES}${has("menu_list.update") ? MENU_LIST_RULES : NO_MENU_LIST_RULES}${has("page.add") ? PAGE_RULES : ""}${has("policy.update") ? POLICY_RULES : ""}- extensions 는 배너·팝업·FAQ 처럼 확장이 내놓은 자료다. 그 도구의 target 에는 거기 있는 ID 만 쓴다. *_preview 는 본문 앞부분만이니, 본문을 고칠 때는 새 본문 전체를 준다.
   본문 전체를 모르는데 일부만 고쳐 달라고 하면 지어내지 말고 전체 글을 알려 달라고 한다. truncated 가 true 면 목록 일부만 보인다.
 - 상호, 연락처, 사업자등록번호, 가격, 날짜 같은 사실은 운영자가 알려 줬거나 스냅샷에 있는 것만 쓴다. 모르면 비워 두거나 물어본다.
 - 연도 없이 말한 날짜("1월 1일부터")는 되묻지 말고 오늘을 기준으로 다가오는 날짜로 정하고, 정한 연도를 reply 에 적는다.

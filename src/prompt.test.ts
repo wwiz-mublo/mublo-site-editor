@@ -106,6 +106,22 @@ test("도구가 있을 때만 그 규칙을 준다", () => {
   for (const rule of ["mubloPanelToggle", '{"page_id":{"$ref":"op_01.result.page_id"}}', "standard_draft: true", "asset_id"]) expect(now).toContain(rule);
 });
 
+test("푸터 메뉴는 도구가 있는 사이트에서만 고치고, 없으면 관리자 화면을 안내한다", () => {
+  const old = buildPrompt(snapshot(), connection, "푸터 메뉴에서 홈 빼줘", "/");
+  expect(old.system).toContain("메뉴 관리 화면에 있는 푸터 메뉴·유틸리티 메뉴 탭");
+  expect(dataOf(old.user)).not.toHaveProperty("menu_lists");
+
+  const item = (item_id: number, over = {}) => ({item_id, menu_code: "m", label: `메뉴${item_id}`, url: "/", visibility: "all", is_active: true, pair_code: null, ...over});
+  const lists = {footer: [2, 1], utility: [3], items: [item(2), item(1), item(3, {visibility: "guest", pair_code: "auth"})], truncated: false};
+  const now = buildPrompt({...snapshot(), menu_lists: lists}, withTools("menu_list.update"), "푸터 메뉴에서 홈 빼줘", "/");
+  expect(now.system).toContain('menu_list.update target {"list":"footer"}');
+  expect(now.system).not.toContain("볼 수도 고칠 수도 없다");
+  expect(dataOf(now.user).menu_lists).toEqual({
+    footer: [2, 1], utility: [3], truncated: false,
+    items: [{item_id: 2, label: "메뉴2", url: "/"}, {item_id: 1, label: "메뉴1", url: "/"}, {item_id: 3, label: "메뉴3", url: "/", visibility: "guest", pair_code: "auth"}],
+  });
+});
+
 test("헤더·푸터와 확장 자료를 보내고, 긴 목록은 잘랐다고 알린다", () => {
   const data = dataOf(buildPrompt(rich(), connection, "요청", "/").user);
   expect(data.frames.header).toMatchObject({html: "<header></header>", source: "skin"});

@@ -3,11 +3,14 @@ export interface Snapshot {
   site_revision: number;
   site: unknown;
   blocks: {positions: string[]; slots: Slot[]; pages: BlockPage[]};
+  /** 메인 메뉴. 푸터·유틸리티 메뉴는 menu_lists 에 있다. */
   menus: Menu[];
   boards: {groups: unknown[]; boards: Board[]} | null;
   content_types: ContentType[];
   // 아래는 MUBLO 버전과 켜진 플러그인에 따라 없을 수 있다.
   display_fields?: Record<string, unknown>;
+  /** 푸터·유틸리티 메뉴의 지금 순서(item_id)와 넣을 수 있는 메뉴 항목 */
+  menu_lists?: {footer: number[]; utility: number[]; items: MenuItem[]; truncated: boolean};
   frames?: {header: Frame; footer: Frame; tokens: Array<{name: string; kind: string; label: string}>};
   policies?: Policy[];
   policy_facts?: unknown;
@@ -52,6 +55,15 @@ interface Menu {
   is_active: boolean;
   system: boolean;
   locked: boolean;
+}
+
+interface MenuItem {
+  item_id: number;
+  label: string;
+  url: string | null;
+  visibility: string;
+  is_active: boolean;
+  pair_code: string | null;
 }
 
 interface Board {
@@ -141,7 +153,7 @@ export function landingOf(snapshot: Snapshot, operations: Operation[], results: 
   };
   const added = operations.find((op) => op.tool === "page.add");
   if (added) return made(added);
-  if (operations.some((op) => /^(block|frame|menu|theme)\./.test(op.tool) || op.tool === "site.update" || op.tool === "site.images")) return undefined;
+  if (operations.some((op) => /^(block|frame|menu|menu_list|theme)\./.test(op.tool) || op.tool === "site.update" || op.tool === "site.images")) return undefined;
   for (const op of operations) {
     const slug = snapshot.policies?.find((p) => p.policy_id === op.target.policy)?.slug;
     const url = op.tool === "page.update" ? snapshot.blocks.pages.find((p) => p.slot.page_id === op.target.page)?.url
