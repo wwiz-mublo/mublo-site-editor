@@ -1,5 +1,5 @@
-import {useCallback, useEffect, useState, type ReactNode} from "react";
-import {ChevronLeftIcon, ChevronRightIcon, PlusIcon} from "lucide-react";
+import {useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode} from "react";
+import {ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, PlusIcon} from "lucide-react";
 import {checkSite, removeSite, toAppError, type AppError, type Connection, type Site} from "./api";
 import {ConnectForm} from "./ConnectForm";
 import {ErrorNotice} from "./ErrorNotice";
@@ -8,6 +8,7 @@ import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Spinner} from "@/components/ui/spinner";
+import {cn} from "@/lib/utils";
 
 interface Props {
   sites: Site[];
@@ -15,6 +16,8 @@ interface Props {
   current: Site;
   onConnected: (site: Site, connection: Connection) => void;
   onRemoved: () => void;
+  /** 저장하지 못하면 순서를 되돌리고 실패한다. */
+  onReorder: (sites: Site[]) => Promise<void>;
 }
 
 type View = {kind: "list"} | {kind: "site"; site: Site} | {kind: "add"} | {kind: "reconnect"; site: Site};
@@ -42,7 +45,7 @@ function Heading({title, back, onBack, children}: {title: ReactNode; back: strin
 }
 
 /** 연결한 사이트를 모두 관리한다. 사이트나 권한이 늘어도 한 화면이 길어지지 않게 목록과 상세를 나눈다. */
-export function SitePanel({sites, current, onConnected, onRemoved}: Props) {
+export function SitePanel({sites, current, onConnected, onRemoved, onReorder}: Props) {
   const [view, setView] = useState<View>({kind: "list"});
   const toList = () => setView({kind: "list"});
 
@@ -50,7 +53,7 @@ export function SitePanel({sites, current, onConnected, onRemoved}: Props) {
     return <SiteDetail site={view.site} viewing={view.site.id === current.id} onBack={toList} onReconnect={() => setView({kind: "reconnect", site: view.site})}
       onRemoved={() => { toList(); onRemoved(); }} />;
   }
-  if (view.kind === "list") return <SiteList sites={sites} current={current} onOpen={(site) => setView({kind: "site", site})} onAdd={() => setView({kind: "add"})} />;
+  if (view.kind === "list") return <SiteList sites={sites} current={current} onOpen={(site) => setView({kind: "site", site})} onAdd={() => setView({kind: "add"})} onReorder={onReorder} />;
 
   const site = view.kind === "reconnect" ? view.site : undefined;
   const leave = () => setView(site ? {kind: "site", site} : {kind: "list"});
@@ -62,8 +65,78 @@ export function SitePanel({sites, current, onConnected, onRemoved}: Props) {
   );
 }
 
-function SiteList({sites, current, onOpen, onAdd}: {sites: Site[]; current: Site; onOpen: (site: Site) => void; onAdd: () => void}) {
+/** 끌고 있는 줄. 놓을 때까지 목록은 그대로 두고 옮겨 보이기만 한다. */
+interface Drag {
+  from: number;
+  to: number;
+  /** 잡은 자리(목록 위쪽부터) */
+  start: number;
+  /** 줄과 줄 사이의 거리 */
+  pitch: number;
+  moved: number;
+}
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+interface ListProps extends Pick<Props, "sites" | "current" | "onReorder"> {
+  onOpen: (site: Site) => void;
+  onAdd: () => void;
+}
+
+function SiteList({sites, current, onOpen, onAdd, onReorder}: ListProps) {
   const [query, setQuery] = useState("");
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [error, setError] = useState<AppError | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  // 찾은 사이트만 보일 때는 옮길 자리를 알 수 없다.
+  const sortable = sites.length > 1 && query.trim() === "";
+
+  function move(from: number, to: number) {
+    if (from === to || to < 0 || to >= sites.length) return;
+    const next = [...sites];
+    next.splice(to, 0, ...next.splice(from, 1));
+    setError(null);
+    onReorder(next).catch((reason) => setError(toAppError(reason)));
+  }
+
+  function grab(e: PointerEvent<HTMLElement>, from: number) {
+    const [first, second] = list.current?.children ?? [];
+    if (e.button !== 0 || !first || !second) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const top = first.getBoundingClientRect().top;
+    setDrag({from, to: from, start: e.clientY - top, pitch: second.getBoundingClientRect().top - top, moved: 0});
+  }
+
+  function pull(e: PointerEvent<HTMLElement>) {
+    if (!drag || !list.current) return;
+    const {from, start, pitch} = drag;
+    // 끄는 동안 목록이 스크롤될 수 있어 목록을 기준으로 잰다.
+    const moved = clamp(e.clientY - list.current.getBoundingClientRect().top - start, -from * pitch, (sites.length - 1 - from) * pitch);
+    setDrag({...drag, moved, to: from + Math.round(moved / pitch)});
+    e.currentTarget.closest("li")?.scrollIntoView?.({block: "nearest"});
+  }
+
+  function drop() {
+    if (!drag) return;
+    setDrag(null);
+    move(drag.from, drag.to);
+  }
+
+  function press(e: KeyboardEvent, from: number) {
+    const step = {ArrowUp: -1, ArrowDown: 1}[e.key];
+    if (!step || drag) return;
+    e.preventDefault();
+    move(from, from + step);
+  }
+
+  /** 끄는 줄은 포인터를 따라가고, 지나친 줄은 한 칸씩 비켜 준다. */
+  function shift(index: number) {
+    if (!drag) return undefined;
+    const {from, to, pitch, moved} = drag;
+    const y = index === from ? moved : index > from && index <= to ? -pitch : index < from && index >= to ? pitch : 0;
+    return {transform: `translateY(${y}px)`};
+  }
+
   const found = sites.filter((s) => s.origin.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <>
@@ -73,11 +146,20 @@ function SiteList({sites, current, onOpen, onAdd}: {sites: Site[]; current: Site
           : <p className="flex-1 text-sm text-muted-foreground">연결한 사이트 {sites.length}개</p>}
         <Button variant="outline" onClick={onAdd}><PlusIcon data-icon="inline-start" />사이트 추가</Button>
       </div>
+      {error && <ErrorNotice error={error} />}
       {found.length > 0 ? (
-        <ul className="flex flex-col gap-0.5" aria-label="연결한 사이트">
-          {found.map((site) => (
-            <li key={site.id}>
-              <Button variant="ghost" className="w-full justify-start gap-2 px-2" title={site.origin} onClick={() => onOpen(site)}>
+        <ul ref={list} className="flex flex-col gap-0.5" aria-label="연결한 사이트">
+          {found.map((site, index) => (
+            <li key={site.id} style={shift(index)}
+              className={cn("flex scroll-mt-12 items-center rounded-md", drag && (drag.from === index ? "relative z-1 bg-muted shadow-sm" : "transition-transform motion-reduce:transition-none"))}>
+              {sortable && (
+                <Button variant="ghost" size="icon-sm" className={cn("shrink-0 touch-none text-muted-foreground", drag ? "cursor-grabbing" : "cursor-grab")}
+                  aria-label={`순서 바꾸기: ${hostOf(site)} (${index + 1}/${sites.length})`} title="끌거나 위아래 화살표 키로 순서를 바꿉니다"
+                  onPointerDown={(e) => grab(e, index)} onPointerMove={pull} onPointerUp={drop} onPointerCancel={() => setDrag(null)} onKeyDown={(e) => press(e, index)}>
+                  <GripVerticalIcon />
+                </Button>
+              )}
+              <Button variant="ghost" className="min-w-0 flex-1 justify-start gap-2 px-2" title={site.origin} onClick={() => onOpen(site)}>
                 <span className="min-w-0 truncate font-mono">{hostOf(site)}</span>
                 {site.id === current.id && <Viewing />}
                 <ChevronRightIcon className="ml-auto text-muted-foreground" />

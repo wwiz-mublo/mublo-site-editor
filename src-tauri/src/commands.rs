@@ -60,6 +60,11 @@ pub fn list_sites(state: State<'_, AppState>) -> AppResult<Vec<Site>> {
     state.store().sites()
 }
 
+#[tauri::command]
+pub fn reorder_sites(state: State<'_, AppState>, ids: Vec<String>) -> AppResult<()> {
+    state.store().reorder(&ids)
+}
+
 /// 실제로 연결되는 것을 확인한 뒤에만 저장한다. 이미 있는 사이트면 접속 정보를 바꾼다.
 #[tauri::command]
 pub async fn connect_site(state: State<'_, AppState>, url: String, client_id: String, secret: String) -> AppResult<ConnectedSite> {
