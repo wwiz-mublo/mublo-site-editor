@@ -11,5 +11,7 @@ export function releaseInfo() {
   const mublo = new RegExp(`^\\| ${escaped} \\| ([\\d.]+) 이상 \\|`, "m").exec(read("docs/guide/install.md"));
   if (!date) throw new Error(`CHANGELOG.md 에 ${version} 의 날짜가 없습니다.`);
   if (!mublo) throw new Error(`docs/guide/install.md 의 버전 표에 ${version} 이 없습니다.`);
-  return {version, date: date.slice(1, 4).join("-"), dateText: `${date[1]}년 ${Number(date[2])}월 ${Number(date[3])}일`, mublo: mublo[1]!};
+  // 파일 이름은 scripts/package.mjs, src-tauri/src/update.rs 와 같아야 한다.
+  const download = `https://github.com/wwiz-mublo/mublo-site-editor/releases/download/v${version}/MUBLO-Site-Editor_${version}_x64-setup.exe`;
+  return {version, download, date: date.slice(1, 4).join("-"), dateText: `${date[1]}년 ${Number(date[2])}월 ${Number(date[3])}일`, mublo: mublo[1]!};
 }
