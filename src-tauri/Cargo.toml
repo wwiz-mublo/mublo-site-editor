@@ -1,6 +1,6 @@
 [package]
 name = "mublo-site-editor"
-version = "0.2.0"
+version = "0.3.0"
 license = "MIT"
 repository = "https://github.com/wwiz-mublo/mublo-site-editor"
 edition = "2024"

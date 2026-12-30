@@ -38,7 +38,7 @@
 아직 코드 서명을 하지 않아 "Windows의 PC 보호" 창이 뜹니다. 이 저장소에서 받은 파일이 맞으면 **추가 정보 > 실행**을 누르세요. 파일이 바뀌지 않았는지는 릴리즈의 `SHA256SUMS.txt`와 비교해 확인할 수 있습니다.
 
 ```powershell
-Get-FileHash .\MUBLO-Site-Editor_0.2.0_x64-setup.exe
+Get-FileHash .\MUBLO-Site-Editor_0.3.0_x64-setup.exe
 ```
 
 Windows 11의 스마트 앱 컨트롤이 켜져 있으면 서명 없는 앱이 막힐 수 있습니다.
