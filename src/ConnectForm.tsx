@@ -37,12 +37,12 @@ export function ConnectForm({origin, onConnected, onCancel}: Props) {
     <form className="w-full" onSubmit={submit}>
       <FieldGroup>
         <p className="text-sm text-muted-foreground">
-          {origin && <><strong className="break-all">{origin}</strong>에 쓸 접속 정보입니다. </>}사이트 관리자의 <strong>플러그인 &gt; 앱 연결</strong>에서 앱을 등록하면 나오는 {origin ? "클라이언트 ID와 비밀값을" : "세 가지를"} 넣어 주세요.
+          {origin && <><strong className="font-mono break-all">{origin}</strong>에 쓸 접속 정보입니다. </>}사이트 관리자의 <strong>플러그인 &gt; 앱 연결</strong>에서 앱을 등록하면 나오는 {origin ? "클라이언트 ID와 비밀값을" : "세 가지를"} 넣어 주세요.
         </p>
         {!origin && (
           <Field>
             <FieldLabel htmlFor="url">사이트 주소</FieldLabel>
-            <Input id="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" required autoFocus spellCheck={false} />
+            <Input id="url" className="font-mono" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" required autoFocus spellCheck={false} />
           </Field>
         )}
         <Field>

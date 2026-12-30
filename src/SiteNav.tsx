@@ -28,9 +28,9 @@ export function SiteNav({site, sites, onSelectSite, pages, path, ready, onOpenPa
   return (
     <aside className="island flex flex-col gap-2 p-2" aria-label="사이트와 화면">
       <Select items={sites.map((s) => ({value: s.id, label: hostOf(s)}))} value={site.id} onValueChange={(next) => next !== null && onSelectSite(next)}>
-        <SelectTrigger aria-label="사이트" title={hostOf(site)} className="w-full min-w-0 border-transparent bg-muted"><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+        <SelectTrigger aria-label="사이트" title={hostOf(site)} className="w-full min-w-0 border-transparent bg-muted"><SelectValue className="min-w-0 truncate font-mono text-xs" /></SelectTrigger>
         <SelectContent alignItemWithTrigger={false} align="start">
-          <SelectGroup>{sites.map((s) => <SelectItem key={s.id} value={s.id} title={hostOf(s)}>{hostOf(s)}</SelectItem>)}</SelectGroup>
+          <SelectGroup>{sites.map((s) => <SelectItem key={s.id} className="font-mono text-xs" value={s.id} title={hostOf(s)}>{hostOf(s)}</SelectItem>)}</SelectGroup>
         </SelectContent>
       </Select>
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" aria-label="화면">

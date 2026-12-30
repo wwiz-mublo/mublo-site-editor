@@ -31,7 +31,7 @@ const FEW_SITES = 5;
 const Viewing = () => <Badge variant="outline">보는 중</Badge>;
 
 /** 목록에서 한 단계 들어간 화면의 제목 줄 */
-function Heading({title, back, onBack, children}: {title: string; back: string; onBack: () => void; children?: ReactNode}) {
+function Heading({title, back, onBack, children}: {title: ReactNode; back: string; onBack: () => void; children?: ReactNode}) {
   return (
     <div className="flex items-center gap-2">
       <Button variant="ghost" size="icon-sm" className="-ml-2" aria-label={back} title={back} onClick={onBack}><ChevronLeftIcon /></Button>
@@ -78,7 +78,7 @@ function SiteList({sites, current, onOpen, onAdd}: {sites: Site[]; current: Site
           {found.map((site) => (
             <li key={site.id}>
               <Button variant="ghost" className="w-full justify-start gap-2 px-2" title={site.origin} onClick={() => onOpen(site)}>
-                <span className="min-w-0 truncate">{hostOf(site)}</span>
+                <span className="min-w-0 truncate font-mono">{hostOf(site)}</span>
                 {site.id === current.id && <Viewing />}
                 <ChevronRightIcon className="ml-auto text-muted-foreground" />
               </Button>
@@ -118,11 +118,11 @@ function SiteDetail({site, viewing, onBack, onReconnect, onRemoved}: {site: Site
 
   return (
     <>
-      <Heading title={site.origin} back="사이트 목록으로" onBack={onBack}>{viewing && <Viewing />}</Heading>
+      <Heading title={<span className="font-mono">{site.origin}</span>} back="사이트 목록으로" onBack={onBack}>{viewing && <Viewing />}</Heading>
       {confirming ? (
         <div className="flex flex-col gap-3 rounded-md bg-muted p-3 text-sm">
           <p>
-            이 PC에서 <strong className="break-all">{hostOf(site)}</strong> 연결과 저장된 비밀값을 지울까요? 사이트에 등록된 앱은 사이트 관리자에서 따로 끊어야 합니다.
+            이 PC에서 <strong className="font-mono break-all">{hostOf(site)}</strong> 연결과 저장된 비밀값을 지울까요? 사이트에 등록된 앱은 사이트 관리자에서 따로 끊어야 합니다.
             {viewing && " 지금 보는 사이트라서 적용하지 않은 미리보기와 대화도 사라집니다."}
           </p>
           <div className="flex gap-2">
