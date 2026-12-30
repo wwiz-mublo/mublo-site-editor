@@ -122,9 +122,22 @@ impl SiteApi<'_> {
         if status == StatusCode::PAYLOAD_TOO_LARGE {
             return Err(AppError::new("SITE_TOO_LARGE", "사이트 서버가 받을 수 있는 크기를 넘었습니다."));
         }
+        let challenged = response.headers().get("cf-mitigated").is_some_and(|v| v == "challenge");
         let bytes = response.bytes().await.map_err(network_error)?;
+        if challenged || is_browser_check(&bytes) {
+            return Err(AppError::new(
+                "SITE_BLOCKED_BY_HOST",
+                "호스팅이나 보안 서비스가 앱의 접속을 막고 있습니다. 브라우저만 들여보내는 일부 무료 호스팅에서는 사이트 에디터를 쓸 수 없습니다.",
+            ));
+        }
         parse(status.is_success(), &bytes)
     }
+}
+
+/// InfinityFree 같은 무료 호스팅이 사이트 대신 보내는 브라우저 확인 페이지인지 본다.
+fn is_browser_check(bytes: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(bytes);
+    text.trim_start().starts_with('<') && text.contains("slowAES.decrypt(") && text.contains("__test=")
 }
 
 fn parse(ok: bool, bytes: &[u8]) -> AppResult<Value> {
@@ -222,6 +235,13 @@ mod tests {
             (site_error, "SITE_EDITOR_UNAVAILABLE"),
             (success(json!({"protocol_version": 2, "anything": true})), "PROTOCOL_UNSUPPORTED"),
             (ResponseTemplate::new(200).set_body_string("<html>"), "SITE_RESPONSE_INVALID"),
+            (
+                ResponseTemplate::new(200).set_body_string(
+                    r#"<html><body><script src="/aes.js"></script><script>document.cookie="__test="+toHex(slowAES.decrypt(c,2,a,b));</script></body></html>"#,
+                ),
+                "SITE_BLOCKED_BY_HOST",
+            ),
+            (ResponseTemplate::new(403).insert_header("cf-mitigated", "challenge").set_body_string("<html>"), "SITE_BLOCKED_BY_HOST"),
             (ResponseTemplate::new(301).insert_header("Location", "https://www.example.com/"), "SITE_REDIRECTED"),
         ] {
             assert_eq!(connection(response).await.unwrap_err().code, code);
