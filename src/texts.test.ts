@@ -40,3 +40,10 @@ test("외부 링크는 사이트가 남긴다고 알린 것만 고칠 수 있다
     expect(link(url, ["/", "https://"]), url).toBe(false);
   }
 });
+
+test("새 창 링크는 사이트가 남긴다고 알렸을 때만 고칠 수 있다", () => {
+  const link = (target: string, link_targets?: string[]) => canRewrite(row(`<a href="/x" target="${target}" rel="noopener noreferrer">x</a>`), types.map((type) => ({...type, rules: {...type.rules, link_targets}})));
+  expect(link("_blank", ["_blank"])).toBe(true);
+  expect(link("_top", ["_blank"])).toBe(false);
+  expect(link("_blank")).toBe(false);
+});

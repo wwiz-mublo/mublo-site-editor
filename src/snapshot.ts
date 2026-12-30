@@ -22,7 +22,7 @@ interface ContentType {
   content_type: string;
   editable: boolean;
   /** links: 링크로 남는 주소의 시작. 없는 MUBLO(1.13.0)는 사이트 안 주소만 남긴다. */
-  rules?: {elements?: string[]; links?: string[]};
+  rules?: {elements?: string[]; links?: string[]; /** 링크에 남는 target. 없으면 모두 지운다. */ link_targets?: string[]};
   items?: {candidates?: unknown[]; more?: boolean};
 }
 

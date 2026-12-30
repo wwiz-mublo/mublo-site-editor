@@ -8,7 +8,7 @@ import {pictureName} from "./pictures";
 import {rowLabel, type Column, type Frame, type Operation, type Row, type Slot, type Snapshot} from "./snapshot";
 
 export const MAX_REQUEST_LENGTH = 2000;
-/** 스냅샷 글자 수 상한. 넘으면 칸 HTML 을 아래 길이로 줄여 가며 맞춘다. 0 이면 구조만 보낸다. */
+/** 스냅샷 글자 수 상한. 넘으면 칸 HTML 을 아래 길이로 줄여 가며 맞춘다. 0 이면 구조만 보낸다. 고른 블록은 끝까지 줄이지 않는다. */
 const SNAPSHOT_BUDGET = 80_000;
 const HTML_LIMITS = [20_000, 4000, 1500, 600, 0];
 /** 헤더나 푸터 하나의 상한. 고치려면 전체가 필요해 줄이지 않고, 넘으면 빼고 보낸다. */
@@ -115,9 +115,11 @@ export function buildPrompt(snapshot: Snapshot, connection: Connection, request:
   const focus = focusOf(snapshot, path);
   const draft = conversation.draft && JSON.stringify(conversation.draft);
   const turns = conversation.turns.slice(-MAX_TURNS).map(describeTurn);
-  for (const limit of HTML_LIMITS) {
+  // 고른 블록만으로 상한을 넘으면 그 블록도 줄인다.
+  const tries = (selected ? [selected.row_id, undefined] : [undefined]).flatMap((whole) => HTML_LIMITS.map((limit) => ({whole, limit})));
+  for (const {whole, limit} of tries) {
     const truncated: string[] = [];
-    const data = JSON.stringify(contextOf(snapshot, connection, focus, limit, truncated));
+    const data = JSON.stringify(contextOf(snapshot, connection, focus, limit, truncated, whole));
     if (data.length + (draft?.length ?? 0) > SNAPSHOT_BUDGET) continue;
     const parts = [`오늘: ${today()}`, `운영자가 보고 있는 화면: ${focus.label}`, describeScreen(screen)];
     if (attached.past + attached.now > 0) parts.push(describeAttached(attached, canPlace(connection)));
@@ -176,8 +178,8 @@ function describeTurn({request, target, images, reply, warnings, outcome}: Turn)
   ].join("\n");
 }
 
-function contextOf(snapshot: Snapshot, connection: Connection, focus: Focus, limit: number, truncated: string[]) {
-  const slim = ({slot, rows}: Slot) => ({slot, rows: rows.map((row) => slimRow(row, limit, truncated))});
+function contextOf(snapshot: Snapshot, connection: Connection, focus: Focus, limit: number, truncated: string[], whole?: number) {
+  const slim = ({slot, rows}: Slot) => ({slot, rows: rows.map((row) => slimRow(row, row.row_id === whole ? Infinity : limit, truncated))});
   const {slots, pages, positions} = snapshot.blocks;
   return {
     editing_screen: focus.label,
@@ -333,10 +335,11 @@ ${tools.map((t) => `- ${t.tool} target ${t.target} input ${t.input} — ${t.summ
   새 블록에는 row.admin_title 에 알아보기 쉬운 짧은 이름을 준다.
 - HTML: 정적 HTML 과 CSS 만(script·on* 속성·iframe·외부 폰트 금지). 클래스 기반 CSS, 모바일에서도 깨지지 않게. 한국어 문구.
   CSS 는 서버가 이 블록 안으로 범위를 제한한다. 이미지가 없으면 그라데이션·도형으로 대신한다.
-- html_truncated 가 true 인 칸은 내용 일부만 보인다. 그 칸의 HTML 은 고치지 말고(이동·숨김·삭제·복제는 된다), 꼭 필요하면 새로 만든다.
+- html_truncated 가 true 인 칸은 내용 일부만 보인다. 그 칸의 HTML 은 고치지 말고(이동·숨김·삭제·복제는 된다), 화면에서 그 블록을 눌러 고른 뒤 다시 요청해 달라고 한다. 고른 블록은 전체가 보인다. 고른 블록인데도 true 면 너무 길어 고칠 수 없는 것이다.
 - has_include 가 true 인 행, locked 메뉴의 주소, system 메뉴 제거는 하지 않는다.
 - content_types 의 html 에 rules 가 있으면 거기 있는 태그·CSS 속성·@규칙만 쓴다. 그 밖의 것은 사이트가 지우거나 그 블록의 CSS 를 통째로 버려 화면이 깨진다.
   링크 주소는 rules 의 links 에 있는 것으로 시작해야 한다. links 가 없으면 / 로 시작하는 사이트 안 주소만 된다. 외부 주소는 요청이나 지금 내용에 있는 것만 쓰고 지어내지 않는다.
+  새 창으로 여는 target="_blank" 는 rules 의 link_targets 에 있을 때만 된다. 요청할 때만 쓰고 지금 있는 것은 그대로 둔다. link_targets 가 없으면 이 사이트의 HTML 블록에서는 새 창으로 열 수 없다고 알린다.
   쓸 수 없는 외부 링크를 요청하면 HTML 블록에는 넣을 수 없다고 답에 알린다.
   라이트·다크 모드 요청은 rules 의 dark_mode 를 따른다. 그 규칙이 없으면 이 사이트에서는 아직 할 수 없다고 말한다.
   겹쳐 놓을 때는 position 대신 display:grid 로 같은 칸(grid-column:1;grid-row:1)에 둔다. 움직임은 요청할 때만 쓴다.
