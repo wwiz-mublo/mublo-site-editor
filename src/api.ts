@@ -12,6 +12,8 @@ export interface Connection {
   tools: Tool[];
   max_operations: number;
   preview_minutes: number;
+  /** 사이트의 MUBLO 버전. 1.13.0 은 알려 주지 않는다. */
+  mublo_version: string | null;
 }
 
 export interface Tool {

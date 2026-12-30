@@ -22,7 +22,7 @@ const snapshot = (html?: string): Snapshot => ({
   content_types: [{content_type: "html", editable: true}, {content_type: "faq", editable: false}],
 });
 const connection: Connection = {
-  scopes: [], max_operations: 20, preview_minutes: 30,
+  scopes: [], max_operations: 20, preview_minutes: 30, mublo_version: null,
   tools: [{tool: "block.update", target: "{row}", input: "{columns}", summary: "고친다", options: []}, {tool: "theme.apply", target: "{}", input: "{frame?}", summary: "스킨", options: {frame: ["basic"]}}],
 };
 const dataOf = (user: string) => JSON.parse(user.split("## 사이트 스냅샷(JSON)\n")[1]!);

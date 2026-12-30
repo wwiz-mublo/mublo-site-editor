@@ -132,7 +132,7 @@ test("설정에서 연결한 사이트를 모두 보고, 다른 사이트를 지
   let sites = [site, other];
   handlers.list_sites = () => sites;
   handlers.remove_site = ({id}) => { sites = sites.filter((s) => s.id !== id); };
-  handlers.check_site = ({id}) => ({scopes: id === "2" ? scopes.slice(0, 1) : scopes, tools, max_operations: 20, preview_minutes: 30});
+  handlers.check_site = ({id}) => ({scopes: id === "2" ? scopes.slice(0, 1) : scopes, tools, max_operations: 20, preview_minutes: 30, mublo_version: id === "2" ? "1.14.0" : null});
   render(<App />);
   await requestBlock(2, "숨기기");
   await button("사이트에 적용");
@@ -142,6 +142,7 @@ test("설정에서 연결한 사이트를 모두 보고, 다른 사이트를 지
   expect((await siteRow("b.example")).textContent).not.toContain("보는 중");
   fireEvent.click(await siteRow("b.example"));
   await screen.findByText("1/3");
+  await screen.findByText("1.14.0");
   await press("이 PC에서 지우기");
   expect(screen.queryByText(/적용하지 않은 미리보기와 대화도/)).toBeNull();
   await press("지우기");
