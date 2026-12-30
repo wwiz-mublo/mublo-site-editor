@@ -22,7 +22,9 @@ const marked = new Marked({
       return `<a href="${target}">${this.parser.parseInline(tokens)}</a>`;
     },
     image({href, text}) {
-      return `<img src="../../docs/guide/${href}" alt="${text.replaceAll('"', "&quot;")}" loading="lazy" />`;
+      // 사진은 2배율로 찍는다. PNG 는 16번째 바이트부터 너비가 적혀 있다.
+      const width = Math.round(readFileSync(path.join(source, href)).readUInt32BE(16) / 2);
+      return `<img src="../../docs/guide/${href}" width="${width}" alt="${text.replaceAll('"', "&quot;")}" loading="lazy" />`;
     },
   },
   hooks: {postprocess: (html) => html.replaceAll("<table>", '<div class="table"><table>').replaceAll("</table>", "</table></div>")},
