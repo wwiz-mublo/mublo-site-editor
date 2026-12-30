@@ -34,6 +34,13 @@
   ${EndIf}
 !macroend
 
+; 0.3.0 까지는 게시자가 MUBLO 였다. 그 이름으로 남은 설치 정보를 지운다.
+; 전에 설치한 폴더는 게시자와 관계없는 제거 정보에서 찾으므로 그대로 이어진다.
+!macro NSIS_HOOK_POSTINSTALL
+  DeleteRegKey HKCU "Software\MUBLO\${PRODUCTNAME}"
+  DeleteRegKey /ifempty HKCU "Software\MUBLO"
+!macroend
+
 ; 제거할 때 "앱 자료 지우기"를 고르면 자격 증명 관리자에 둔 비밀값도 지운다.
 ; 자료 폴더는 이 뒤에 설치 프로그램이 지운다. 업데이트 중에는 아무것도 지우지 않는다.
 !macro NSIS_HOOK_PREUNINSTALL
