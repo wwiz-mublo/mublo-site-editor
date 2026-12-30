@@ -11,5 +11,5 @@ export default defineConfig({
   server: {port: 1430, strictPort: true, host: "127.0.0.1", fs: {allow: [".."]}},
   preview: {port: 1431, strictPort: true, host: "127.0.0.1"},
   build: {assetsInlineLimit: 0, rolldownOptions: {input: [`${import.meta.dirname}/index.html`, ...buildGuide()]}},
-  plugins: [{name: "release", transformIndexHtml: (html) => html.replace(/\{\{(version|dateText|date|mublo)\}\}/g, (_, key: string) => info[key]!)}],
+  plugins: [{name: "release", transformIndexHtml: (html) => html.replace(/\{\{(version|download|dateText|date|mublo)\}\}/g, (_, key: string) => info[key]!)}],
 });
