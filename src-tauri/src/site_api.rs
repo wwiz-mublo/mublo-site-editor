@@ -40,6 +40,8 @@ pub struct Connection {
     pub max_operations: u32,
     /// 미리보기가 열려 있는 시간(분)
     pub preview_minutes: u32,
+    /// 사이트의 MUBLO 버전. 1.13.0 은 알려 주지 않는다. 할 수 있는 일은 이 값이 아니라 `tools` 로 판단한다.
+    pub mublo_version: Option<String>,
 }
 
 /// 사이트가 쓸 수 있다고 알려 준 도구와 고를 수 있는 값. 설명은 AI 에 그대로 준다.
@@ -61,6 +63,7 @@ impl SiteApi<'_> {
             tools: Vec<Tool>,
             max_operations: u32,
             preview: Preview,
+            mublo_version: Option<String>,
         }
         #[derive(Deserialize)]
         struct Preview {
@@ -77,6 +80,7 @@ impl SiteApi<'_> {
             tools: capabilities.tools,
             max_operations: capabilities.max_operations,
             preview_minutes: capabilities.preview.ttl_minutes,
+            mublo_version: capabilities.mublo_version,
         })
     }
 
@@ -160,7 +164,7 @@ fn parse(ok: bool, bytes: &[u8]) -> AppResult<Value> {
 }
 
 fn unexpected_response() -> AppError {
-    AppError::new("SITE_RESPONSE_INVALID", "MUBLO 사이트의 응답이 아닙니다. 주소와 사이트의 MUBLO 버전을 확인해 주세요.")
+    AppError::new("SITE_RESPONSE_INVALID", "MUBLO 사이트의 응답이 아닙니다. 주소가 맞는지, 사이트가 MUBLO 1.13.0 이상인지 확인해 주세요.")
 }
 
 fn network_error(e: reqwest::Error) -> AppError {
@@ -222,8 +226,18 @@ mod tests {
                 tools: vec![serde_json::from_value(tool).unwrap()],
                 max_operations: 20,
                 preview_minutes: 30,
+                mublo_version: None,
             }
         );
+    }
+
+    #[tokio::test]
+    async fn reads_the_mublo_version() {
+        let result = connection(success(json!({
+            "protocol_version": 1, "scopes": [], "tools": [], "max_operations": 20, "preview": {"ttl_minutes": 30}, "mublo_version": "1.14.0"
+        })))
+        .await;
+        assert_eq!(result.unwrap().mublo_version.as_deref(), Some("1.14.0"));
     }
 
     #[tokio::test]

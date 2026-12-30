@@ -142,7 +142,12 @@ function SiteDetail({site, viewing, onBack, onReconnect, onRemoved}: {site: Site
           <ErrorNotice error={checkError} />
           <Button variant="outline" className="self-start" onClick={check}>다시 확인</Button>
         </>
-      ) : connection ? <Permissions scopes={connection.scopes} />
+      ) : connection ? (
+        <>
+          {connection.mublo_version && <p className="flex justify-between text-sm">MUBLO 버전<span className="font-mono">{connection.mublo_version}</span></p>}
+          <Permissions scopes={connection.scopes} />
+        </>
+      )
         : <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner />연결을 확인하고 있습니다.</p>}
     </>
   );
