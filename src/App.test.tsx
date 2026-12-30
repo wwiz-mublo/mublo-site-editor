@@ -12,7 +12,7 @@ vi.mock("./image", () => ({MAX_IMAGES: 4, toUpload: async ({file}: {file: File})
   return {view: `data:image/jpeg;base64,${file.name}`, file};
 }}));
 class Observer { observe() {} unobserve() {} disconnect() {} }
-vi.stubGlobal("ResizeObserver", class extends Observer { constructor(private changed: () => void) { super(); } observe() { this.changed(); } });
+vi.stubGlobal("ResizeObserver", class extends Observer { constructor(private changed: (entries: unknown[]) => void) { super(); } observe() { this.changed([]); } });
 vi.stubGlobal("IntersectionObserver", Observer);
 Element.prototype.scrollTo ??= () => {};
 vi.stubGlobal("matchMedia", () => ({matches: true, addEventListener: () => {}}));
@@ -47,7 +47,7 @@ beforeEach(() => {
     return () => {};
   });
 });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); localStorage.clear(); });
 
 const button = (name: string) => screen.findByRole("button", {name});
 const press = async (name: string) => fireEvent.click(await button(name));
@@ -191,6 +191,28 @@ test("사이트를 더하거나 접속 정보를 바꿔도 하던 미리보기�
   await press("설정 닫기");
   expect((await button("사이트에 적용") as HTMLButtonElement).disabled).toBe(true);
   expect(calls("preview_change_set")).toHaveLength(1);
+});
+
+test("다시 켜면 마지막에 보던 사이트를 열고, 그 사이트가 없으면 첫 사이트를 연다", async () => {
+  const other = {id: "2", origin: "https://b.example"};
+  handlers.list_sites = () => [site, other];
+  const {unmount} = render(<App />);
+  await waitFor(() => expect(calls("open_site_view").at(-1)?.id).toBe("1"));
+  fireEvent.click(screen.getByRole("combobox", {name: "사이트"}));
+  const option = await screen.findByRole("option", {name: "b.example"});
+  for (const step of [fireEvent.mouseMove, fireEvent.pointerDown, fireEvent.click]) step(option);
+  await waitFor(() => expect(calls("open_site_view").at(-1).id).toBe("2"));
+  unmount();
+
+  vi.mocked(invoke).mockClear();
+  const again = render(<App />);
+  await waitFor(() => expect(calls("open_site_view").map(({id}) => id)).toEqual(["2"]));
+  again.unmount();
+
+  handlers.list_sites = () => [site];
+  vi.mocked(invoke).mockClear();
+  render(<App />);
+  await waitFor(() => expect(calls("open_site_view").map(({id}) => id)).toEqual(["1"]));
 });
 
 test("사이트가 많으면 주소로 찾고, 연결이 안 되는 사이트는 까닭을 보여 준다", async () => {

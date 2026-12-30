@@ -6,6 +6,9 @@ import {Brand, WindowControls} from "./TitleBar";
 import {useUpdate} from "./UpdatePanel";
 import {Workspace} from "./Workspace";
 
+/** 마지막에 보던 사이트. 다음에 켤 때 연다. */
+const SITE_KEY = "app.site";
+
 /** 사이트를 열기 전의 화면 */
 function Plain({children}: {children: ReactNode}) {
   return (
@@ -18,7 +21,7 @@ function Plain({children}: {children: ReactNode}) {
 
 export function App() {
   const [sites, setSites] = useState<Site[] | null>(null);
-  const [current, setCurrent] = useState<string>();
+  const [current, setCurrent] = useState(() => localStorage.getItem(SITE_KEY) ?? undefined);
   const [error, setError] = useState<AppError | null>(null);
   const update = useUpdate();
 
@@ -33,6 +36,7 @@ export function App() {
     }
   }
   useEffect(() => { void load(); }, []);
+  useEffect(() => { if (current) localStorage.setItem(SITE_KEY, current); }, [current]);
 
   if (error) return <Plain><ErrorNotice error={error} /></Plain>;
   if (!sites) return null;
