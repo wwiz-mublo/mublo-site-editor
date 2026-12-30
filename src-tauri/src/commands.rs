@@ -92,7 +92,8 @@ pub async fn check_site(state: State<'_, AppState>, id: String) -> AppResult<Con
 /// 이 PC 에서만 지운다. 사이트에 등록된 앱은 사이트 관리자에서 끊는다.
 #[tauri::command]
 pub fn remove_site(app: AppHandle, state: State<'_, AppState>, id: String) -> AppResult<()> {
-    state.view.close(&app)?;
+    let site = state.store().site(&id)?;
+    state.view.close(&app, &site.origin)?;
     secrets::delete(&id)?;
     state.store().remove(&id)
 }

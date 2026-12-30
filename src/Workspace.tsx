@@ -32,9 +32,8 @@ interface Props {
   sites: Site[];
   update: Update;
   onSelectSite: (id: string) => void;
-  onReconnect: () => void;
-  onAdd: () => void;
-  onRemoved: () => void;
+  /** 사이트를 더하거나 지웠다. 이 사이트가 남아 있으면 하던 작업은 그대로 둔다. */
+  onSitesChanged: () => void;
 }
 
 /** 사이트가 거절한 변경안을 AI 에 다시 만들게 할지. 사용량이 더 들어 기본은 끈다. */
@@ -51,7 +50,7 @@ function deferred() {
   return {done, finish};
 }
 
-export function Workspace({site, sites, update, onSelectSite, onReconnect, onAdd, onRemoved}: Props) {
+export function Workspace({site, sites, update, onSelectSite, onSitesChanged}: Props) {
   const [connection, setConnection] = useState<Connection | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -149,6 +148,14 @@ export function Workspace({site, sites, update, onSelectSite, onReconnect, onAdd
   // 미리보기에는 아직 없는 블록이나 옮겨진 블록이 보인다. 적용하거나 취소한 뒤에 고르게 한다.
   const canPick = canPlan && !changes.current;
   const ai = !canPlan ? "notAllowed" : accountError ? "failed" : !account ? "checking" : account.signed_in ? "ready" : "signedOut";
+
+  const siteConnected = (saved: Site, checked: Connection) => {
+    onSitesChanged();
+    if (saved.id !== site.id) return;
+    // 열려 있던 사이트면 하던 작업을 두고 권한만 바꾼다. 연결이 안 되던 사이트면 처음부터 연다.
+    if (connection && snapshot && !error) setConnection(checked);
+    else connect();
+  };
 
   // 페이지가 바뀌면 스크립트도 새로 시작하므로 로딩이 끝날 때마다 다시 알린다.
   useEffect(() => {
@@ -303,7 +310,7 @@ export function Workspace({site, sites, update, onSelectSite, onReconnect, onAdd
         ai: <AiPanel state={state} busy={Boolean(changes.current)}
           retry={retry} onRetryChange={(next) => { setRetry(next); localStorage.setItem(RETRY_KEY, next ? "1" : "0"); }}
           review={review} onReviewChange={(next) => { setReview(next); localStorage.setItem(REVIEW_KEY, next ? "1" : "0"); }} />,
-        site: <SitePanel site={site} connection={connection} onReconnect={onReconnect} onAdd={onAdd} onRemoved={onRemoved} />,
+        site: <SitePanel sites={sites} current={site} onConnected={siteConnected} onRemoved={onSitesChanged} />,
         update: <UpdatePanel update={update} />,
       }} />
     </div>

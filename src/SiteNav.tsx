@@ -21,7 +21,7 @@ interface Props {
   onOpenSettings: () => void;
 }
 
-const hostOf = (site: Site) => site.origin.replace(/^https?:\/\//, "");
+export const hostOf = (site: Site) => site.origin.replace(/^https?:\/\//, "");
 
 /** 사이트와 화면을 고르고 설정을 여는 좁은 구획. 목록은 사이트 화면에 가려지지 않게 이 폭 안에서만 편다. */
 export function SiteNav({site, sites, onSelectSite, pages, path, ready, onOpenPage, updatable, shooting, onOpenSettings}: Props) {
