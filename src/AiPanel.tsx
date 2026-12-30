@@ -45,7 +45,7 @@ export function AiPanel({state, retry, onRetryChange, review, onReviewChange, bu
         </>
       ) : (
         <>
-          <p className="text-sm leading-relaxed">ChatGPT 계정으로 로그인하면 글로 요청할 수 있습니다. 요청은 그 계정의 ChatGPT 요금제 사용량에서 나갑니다. 지금은 Plus와 Pro 요금제에서 쓸 수 있습니다.</p>
+          <p className="text-sm leading-relaxed">ChatGPT 계정으로 로그인하면 채팅으로 요청할 수 있습니다. 요청은 그 계정의 ChatGPT 요금제 사용량에서 나갑니다. 지금은 Plus와 Pro 요금제에서 쓸 수 있습니다.</p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void login(false)}>ChatGPT로 로그인</Button>
             {account.registered && <Button variant="outline" onClick={() => void login(true)}>다른 계정으로 로그인</Button>}

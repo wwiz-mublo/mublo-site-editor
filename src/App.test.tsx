@@ -378,7 +378,7 @@ async function ask(text: string) {
   fireEvent.keyDown(await box(), {key: "Enter"});
 }
 
-test("글로 요청하면 AI 가 만든 변경안을 미리보기까지 연다", async () => {
+test("채팅으로 요청하면 AI 가 만든 변경안을 미리보기까지 연다", async () => {
   handlers.ai_ask = () => answer([hide]);
   render(<App />);
   await ask("안내 카드 숨겨 줘");
