@@ -1,5 +1,5 @@
 import {useState, type FormEvent} from "react";
-import {connectSite, toAppError, type AppError, type Site} from "./api";
+import {connectSite, toAppError, type AppError, type Connection, type Site} from "./api";
 import {ErrorNotice} from "./ErrorNotice";
 import {Button} from "@/components/ui/button";
 import {Field, FieldDescription, FieldGroup, FieldLabel} from "@/components/ui/field";
@@ -7,14 +7,14 @@ import {Input} from "@/components/ui/input";
 import {Spinner} from "@/components/ui/spinner";
 
 interface Props {
-  /** 다시 연결할 때 채워 둘 주소 */
+  /** 접속 정보만 바꿀 사이트의 주소. 없으면 주소부터 받는다. */
   origin?: string;
-  onConnected: (site: Site) => void;
+  onConnected: (site: Site, connection: Connection) => void;
   onCancel?: () => void;
 }
 
-export function ConnectForm({origin = "", onConnected, onCancel}: Props) {
-  const [url, setUrl] = useState(origin);
+export function ConnectForm({origin, onConnected, onCancel}: Props) {
+  const [url, setUrl] = useState(origin ?? "");
   const [clientId, setClientId] = useState("");
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,8 @@ export function ConnectForm({origin = "", onConnected, onCancel}: Props) {
     setBusy(true);
     setError(null);
     try {
-      onConnected((await connectSite(url, clientId, secret)).site);
+      const {site, connection} = await connectSite(url, clientId, secret);
+      onConnected(site, connection);
     } catch (reason) {
       setError(toAppError(reason));
       setBusy(false);
@@ -33,21 +34,20 @@ export function ConnectForm({origin = "", onConnected, onCancel}: Props) {
   }
 
   return (
-    <form className="island w-full max-w-md p-6" onSubmit={submit}>
+    <form className="w-full" onSubmit={submit}>
       <FieldGroup>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-lg font-semibold">사이트 연결</h1>
-          <p className="text-sm text-muted-foreground">
-            사이트 관리자의 <strong>플러그인 &gt; 앱 연결</strong>에서 앱을 등록하면 나오는 세 가지를 넣어 주세요.
-          </p>
-        </div>
-        <Field>
-          <FieldLabel htmlFor="url">사이트 주소</FieldLabel>
-          <Input id="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" required autoFocus spellCheck={false} />
-        </Field>
+        <p className="text-sm text-muted-foreground">
+          {origin && <><strong className="font-mono break-all">{origin}</strong>에 쓸 접속 정보입니다. </>}사이트 관리자의 <strong>플러그인 &gt; 앱 연결</strong>에서 앱을 등록하면 나오는 {origin ? "클라이언트 ID와 비밀값을" : "세 가지를"} 넣어 주세요.
+        </p>
+        {!origin && (
+          <Field>
+            <FieldLabel htmlFor="url">사이트 주소</FieldLabel>
+            <Input id="url" className="font-mono" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" required autoFocus spellCheck={false} />
+          </Field>
+        )}
         <Field>
           <FieldLabel htmlFor="client-id">클라이언트 ID</FieldLabel>
-          <Input id="client-id" className="font-mono placeholder:font-sans" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="app_…" required spellCheck={false} autoComplete="off" />
+          <Input id="client-id" className="font-mono placeholder:font-sans" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="app_…" required autoFocus={Boolean(origin)} spellCheck={false} autoComplete="off" />
         </Field>
         <Field>
           <FieldLabel htmlFor="secret">비밀값</FieldLabel>

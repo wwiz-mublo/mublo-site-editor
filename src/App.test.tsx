@@ -56,6 +56,8 @@ const openSettings = async (menu: string) => {
   fireEvent.click(await screen.findByRole("button", {name: /^설정/}));
   fireEvent.click(await screen.findByRole("tab", {name: new RegExp(`^${menu}`)}));
 };
+/** 설정의 사이트 목록에서 한 줄 */
+const siteRow = (host: string) => screen.findByRole("button", {name: new RegExp(`^${host}`)});
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), {target: {value}});
 
 /** 메인 화면이 열린 뒤 블록을 누르고 작업까지 시킨다. */
@@ -115,12 +117,96 @@ test("지우기는 한 번 더 확인한다", async () => {
   render(<App />);
 
   await openSettings("사이트 연결");
+  fireEvent.click(await siteRow("a.example"));
   await press("이 PC에서 지우기");
   expect(remove).not.toHaveBeenCalled();
+  await screen.findByText(/적용하지 않은 미리보기와 대화도 사라집니다/);
   await press("지우기");
 
-  await screen.findByRole("heading", {name: "사이트 연결"});
+  await screen.findByLabelText("사이트 주소");
   expect(remove).toHaveBeenCalledWith({id: "1"});
+});
+
+test("설정에서 연결한 사이트를 모두 보고, 다른 사이트를 지워도 하던 미리보기가 남는다", async () => {
+  const other = {id: "2", origin: "https://b.example"};
+  let sites = [site, other];
+  handlers.list_sites = () => sites;
+  handlers.remove_site = ({id}) => { sites = sites.filter((s) => s.id !== id); };
+  handlers.check_site = ({id}) => ({scopes: id === "2" ? scopes.slice(0, 1) : scopes, tools, max_operations: 20, preview_minutes: 30});
+  render(<App />);
+  await requestBlock(2, "숨기기");
+  await button("사이트에 적용");
+
+  await openSettings("사이트 연결");
+  expect((await siteRow("a.example")).textContent).toContain("보는 중");
+  expect((await siteRow("b.example")).textContent).not.toContain("보는 중");
+  fireEvent.click(await siteRow("b.example"));
+  await screen.findByText("1/3");
+  await press("이 PC에서 지우기");
+  expect(screen.queryByText(/적용하지 않은 미리보기와 대화도/)).toBeNull();
+  await press("지우기");
+
+  await waitFor(() => expect(screen.queryByRole("button", {name: /b\.example/})).toBeNull());
+  await siteRow("a.example");
+  await press("설정 닫기");
+  await button("사이트에 적용");
+  expect(calls("preview_change_set")).toHaveLength(1);
+});
+
+test("사이트를 더하거나 접속 정보를 바꿔도 하던 미리보기가 남는다", async () => {
+  const other = {id: "2", origin: "https://b.example"};
+  let sites = [site];
+  handlers.list_sites = () => sites;
+  const connect = vi.fn(({url}) => {
+    if (url === site.origin) return {site, connection: {scopes: scopes.slice(0, 2), tools, max_operations: 20, preview_minutes: 30}};
+    sites = [site, other];
+    return {site: other, connection: {scopes, tools, max_operations: 20, preview_minutes: 30}};
+  });
+  handlers.connect_site = connect;
+  render(<App />);
+  await requestBlock(2, "숨기기");
+  await button("사이트에 적용");
+
+  await openSettings("사이트 연결");
+  await press("사이트 추가");
+  await press("취소");
+  await press("사이트 추가");
+  fill("사이트 주소", "b.example");
+  fill("클라이언트 ID", "app_b");
+  fill("비밀값", "s");
+  await press("연결하기");
+  await screen.findByRole("heading", {name: "https://b.example"});
+  await press("사이트 목록으로");
+  await siteRow("b.example");
+
+  fireEvent.click(await siteRow("a.example"));
+  await press("접속 정보 바꾸기");
+  expect(screen.queryByLabelText("사이트 주소")).toBeNull();
+  fill("클라이언트 ID", "app_new");
+  fill("비밀값", "new");
+  await press("연결하기");
+  await screen.findByText("허용된 작업");
+  expect(connect).toHaveBeenLastCalledWith({url: "https://a.example", clientId: "app_new", secret: "new"});
+
+  await press("설정 닫기");
+  expect((await button("사이트에 적용") as HTMLButtonElement).disabled).toBe(true);
+  expect(calls("preview_change_set")).toHaveLength(1);
+});
+
+test("사이트가 많으면 주소로 찾고, 연결이 안 되는 사이트는 까닭을 보여 준다", async () => {
+  handlers.list_sites = () => [site, ...Array.from({length: 7}, (_, i) => ({id: String(i + 2), origin: `https://shop${i}.example`}))];
+  handlers.check_site = ({id}) => {
+    if (id !== "1") throw {code: "CLIENT_REVOKED", message: "끊긴 앱입니다."};
+    return {scopes, tools, max_operations: 20, preview_minutes: 30};
+  };
+  render(<App />);
+  await openSettings("사이트 연결");
+  fireEvent.change(await screen.findByLabelText("사이트 찾기"), {target: {value: "SHOP3"}});
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  fireEvent.click(await siteRow("shop3.example"));
+  await screen.findByText("끊긴 앱입니다.");
+  await button("다시 확인");
+  await button("접속 정보 바꾸기");
 });
 
 test("블록을 옮기면 미리보기부터 열고, 적용은 사용자가 누를 때만 한다", async () => {

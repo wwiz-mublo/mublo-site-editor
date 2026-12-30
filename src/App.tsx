@@ -6,8 +6,6 @@ import {Brand, WindowControls} from "./TitleBar";
 import {useUpdate} from "./UpdatePanel";
 import {Workspace} from "./Workspace";
 
-type View = {kind: "site"; id: string} | {kind: "connect"; origin?: string};
-
 /** 사이트를 열기 전의 화면 */
 function Plain({children}: {children: ReactNode}) {
   return (
@@ -20,36 +18,37 @@ function Plain({children}: {children: ReactNode}) {
 
 export function App() {
   const [sites, setSites] = useState<Site[] | null>(null);
-  const [view, setView] = useState<View>({kind: "connect"});
+  const [current, setCurrent] = useState<string>();
   const [error, setError] = useState<AppError | null>(null);
   const update = useUpdate();
 
-  async function show(id?: string) {
+  /** 목록을 새로 읽는다. `id` 가 없으면 보던 사이트를 그대로 두고, 그 사이트도 없으면 첫 사이트를 연다. */
+  async function load(id?: string) {
     try {
       const loaded = await listSites();
-      const site = loaded.find((s) => s.id === id) ?? loaded[0];
       setSites(loaded);
-      setView(site ? {kind: "site", id: site.id} : {kind: "connect"});
+      setCurrent((now) => (loaded.find((s) => s.id === (id ?? now)) ?? loaded[0])?.id);
     } catch (reason) {
       setError(toAppError(reason));
     }
   }
-  useEffect(() => { void show(); }, []);
+  useEffect(() => { void load(); }, []);
 
   if (error) return <Plain><ErrorNotice error={error} /></Plain>;
   if (!sites) return null;
 
-  const site = view.kind === "site" ? sites.find((s) => s.id === view.id) : undefined;
+  const site = sites.find((s) => s.id === current);
   if (site) {
     return (
-      <Workspace key={site.id} site={site} sites={sites} update={update} onSelectSite={(id) => setView({kind: "site", id})}
-        onReconnect={() => setView({kind: "connect", origin: site.origin})} onAdd={() => setView({kind: "connect"})} onRemoved={() => void show()} />
+      <Workspace key={site.id} site={site} sites={sites} update={update} onSelectSite={setCurrent} onSitesChanged={() => void load()} />
     );
   }
-  const origin = view.kind === "connect" ? view.origin : undefined;
   return (
     <Plain>
-      <ConnectForm key={origin} origin={origin} onConnected={(connected) => void show(connected.id)} onCancel={sites.length > 0 ? () => void show() : undefined} />
+      <section className="island flex w-full max-w-md flex-col gap-2 p-6">
+        <h1 className="text-lg font-semibold">사이트 연결</h1>
+        <ConnectForm onConnected={(connected) => void load(connected.id)} />
+      </section>
     </Plain>
   );
 }

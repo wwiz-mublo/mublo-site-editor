@@ -201,8 +201,13 @@ impl SiteView {
         Ok(shot)
     }
 
-    pub fn close(&self, app: &AppHandle) -> AppResult<()> {
-        *lock(&self.origin) = None;
+    /// 그 사이트가 떠 있을 때만 닫는다.
+    pub fn close(&self, app: &AppHandle, origin: &str) -> AppResult<()> {
+        let mut current = lock(&self.origin);
+        if current.as_deref() != Some(origin) {
+            return Ok(());
+        }
+        *current = None;
         app.get_webview(LABEL).as_ref().map_or(Ok(()), Webview::close)?;
         Ok(())
     }
