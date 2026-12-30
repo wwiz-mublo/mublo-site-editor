@@ -60,6 +60,8 @@ export function Workspace({site, sites, update, onSelectSite, onSitesChanged, on
   const [loading, setLoading] = useState(true);
   const [picking, setPicking] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  /** 앱이 알고 있는 블록 */
+  const known = useRef<Row[]>(undefined);
   const [opened, setOpened] = useState(false);
   const [before, setBefore] = useState(false);
 
@@ -131,7 +133,12 @@ export function Workspace({site, sites, update, onSelectSite, onSitesChanged, on
       if (event.type === "loading") return setLoading(true);
       if (event.type === "block_picked") {
         setPanel("chat");
-        return setSelectedId(event.row_id);
+        setSelectedId(event.row_id);
+        // 앱을 켠 뒤 관리자에서 새로 만들거나 다시 켠 블록이다. 목록을 새로 읽으면 고른 것으로 보인다.
+        if (!known.current?.some((r) => r.row_id === event.row_id && r.is_active)) {
+          readSnapshot(site.id).then(setSnapshot, () => { /* 다시 누르면 또 읽는다 */ });
+        }
+        return;
       }
       setLoading(false);
       opening.current?.finish();
@@ -139,9 +146,10 @@ export function Workspace({site, sites, update, onSelectSite, onSitesChanged, on
       setPath(event.path);
     });
     return () => void stop.then((off) => off());
-  }, []);
+  }, [site.id]);
 
   const rows = snapshot ? rowsOf(snapshot) : [];
+  known.current = rows;
   const selected = rows.find((r) => r.row_id === selectedId && r.is_active);
   const hidden = rows.filter((r) => !r.is_active);
   const canPlan = connection?.scopes.includes("site_editor.plan") ?? false;

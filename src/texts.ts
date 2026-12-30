@@ -47,9 +47,11 @@ export function canRewrite(row: Row, types: Snapshot["content_types"]): boolean 
   return Boolean(allowed) && row.columns.every(({html}) => !html || [...parse(html).body.querySelectorAll("*")].every((element) => {
     const link = element.getAttribute("href");
     const image = element.getAttribute("src");
+    const target = element.getAttribute("target");
     return allowed!.includes(element.localName)
-      && !element.getAttributeNames().some((name) => /^(id|hidden|target|srcset|on.*|data-.*)$/.test(name))
+      && !element.getAttributeNames().some((name) => /^(id|hidden|srcset|on.*|data-.*)$/.test(name))
       && (link === null || /^\/(?!\/)/.test(link) || (external && EXTERNAL_LINK.test(link)))
+      && (target === null || Boolean(rules!.link_targets?.includes(target)))
       && (image === null || image.startsWith("/storage/"));
   }));
 }

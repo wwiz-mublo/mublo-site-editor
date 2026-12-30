@@ -57,6 +57,19 @@ test("긴 화면은 내용을 줄여 보내고, 줄인 칸을 고치려는 답�
   expect(parseAnswer(reply(op({input_json: '{"row":{"admin_title":"새 이름"}}'})), truncated).operations).toHaveLength(1);
 });
 
+test("화면이 길어도 고른 블록은 전체를 보내 고칠 수 있게 한다", () => {
+  const long = snapshot();
+  // 하나하나는 길지 않지만 모두 더하면 상한을 넘는다.
+  long.blocks.slots[0]!.rows = [11, 12, 13, 14, 15].map((id) => row(id, "가".repeat(18_000)));
+  long.blocks.slots[2]!.rows = [row(3, "나".repeat(10_000))];
+  const all = buildPrompt(long, connection, "요청", "/");
+  expect(all.truncated).toEqual(["11:0", "12:0", "13:0", "14:0", "15:0", "3:0"]);
+  const {user, truncated} = buildPrompt(long, connection, "요청", "/", {selected: row(3)});
+  expect(truncated).toEqual(["11:0", "12:0", "13:0", "14:0", "15:0"]);
+  expect(user).toContain("나".repeat(10_000));
+  expect(buildPrompt(snapshot("가".repeat(90_000)), connection, "요청", "/", {selected: row(1)}).truncated).toEqual(["1:0"]);
+});
+
 test("AI 의 답을 변경안으로 바꾸고, 읽을 수 없으면 거절한다", () => {
   expect(parseAnswer(reply(op({})), [])).toEqual({
     reply: "네", summary: "제목", notes: ["고침"], operations: [{op_id: "op_01", tool: "block.update", target: {row: 1}, input: {}}],

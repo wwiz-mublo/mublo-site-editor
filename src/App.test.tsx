@@ -369,6 +369,21 @@ test("앱 화면 모드를 고르면 바로 바뀌고 기억한다", async () =>
   localStorage.clear();
 });
 
+test("앱을 켠 뒤 사이트에서 다시 켠 블록도 누르면 고른다", async () => {
+  render(<App />);
+  await waitFor(() => expect(calls("open_site_view")).toHaveLength(1));
+  emit({type: "loaded", path: "/"});
+  emit({type: "block_picked", row_id: 2});
+  await screen.findByText("안내 카드");
+  expect(calls("read_snapshot")).toHaveLength(1);
+
+  handlers.read_snapshot = () => snapshot([row(1, "인사말"), row(2, "안내 카드"), row(3, "지난 행사")]);
+  emit({type: "block_picked", row_id: 3});
+  await screen.findByText("지난 행사");
+  expect(calls("read_snapshot")).toHaveLength(2);
+  expect(calls("mark_site_view").at(-1)).toEqual({picking: true, rowId: 3});
+});
+
 test("숨긴 블록은 목록에서 다시 보이게 한다", async () => {
   render(<App />);
   await press("숨긴 블록 1개");
