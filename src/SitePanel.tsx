@@ -28,7 +28,7 @@ const permissions: Array<[scope: string, label: string]> = [
 /** 이보다 많으면 찾기 칸을 보여 준다. */
 const FEW_SITES = 5;
 
-const Viewing = () => <Badge variant="outline">보는 중</Badge>;
+const Viewing = () => <Badge variant="outline" className="border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300">보는 중</Badge>;
 
 /** 목록에서 한 단계 들어간 화면의 제목 줄 */
 function Heading({title, back, onBack, children}: {title: ReactNode; back: string; onBack: () => void; children?: ReactNode}) {
