@@ -5,9 +5,11 @@ import {UpdateDot} from "./SettingsDialog";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
+import {cn} from "@/lib/utils";
 
 interface Props {
-  site: Site;
+  /** 없으면 연결한 사이트가 없는 것이다. */
+  site?: Site;
   sites: Site[];
   onSelectSite: (id: string) => void;
   pages: Array<{label: string; path: string}>;
@@ -27,8 +29,8 @@ export const hostOf = (site: Site) => site.origin.replace(/^https?:\/\//, "");
 export function SiteNav({site, sites, onSelectSite, pages, path, ready, onOpenPage, updatable, shooting, onOpenSettings}: Props) {
   return (
     <aside className="island flex flex-col gap-2 p-2" aria-label="사이트와 화면">
-      <Select items={sites.map((s) => ({value: s.id, label: hostOf(s)}))} value={site.id} onValueChange={(next) => next !== null && onSelectSite(next)}>
-        <SelectTrigger aria-label="사이트" title={hostOf(site)} className="w-full min-w-0 border-transparent bg-muted"><SelectValue className="min-w-0 truncate font-mono text-xs" /></SelectTrigger>
+      <Select items={sites.map((s) => ({value: s.id, label: hostOf(s)}))} value={site?.id ?? null} disabled={!site} onValueChange={(next) => next !== null && onSelectSite(next)}>
+        <SelectTrigger aria-label="사이트" title={site && hostOf(site)} className="w-full min-w-0 border-transparent bg-muted"><SelectValue placeholder="사이트 없음" className={cn("min-w-0 truncate text-xs", site && "font-mono")} /></SelectTrigger>
         <SelectContent alignItemWithTrigger={false} align="start">
           <SelectGroup>{sites.map((s) => <SelectItem key={s.id} className="font-mono text-xs" value={s.id} title={hostOf(s)}>{hostOf(s)}</SelectItem>)}</SelectGroup>
         </SelectContent>

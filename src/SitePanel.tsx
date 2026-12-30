@@ -13,7 +13,7 @@ import {cn} from "@/lib/utils";
 interface Props {
   sites: Site[];
   /** 작업 화면에 열려 있는 사이트 */
-  current: Site;
+  current?: Site;
   onConnected: (site: Site, connection: Connection) => void;
   onRemoved: () => void;
   /** 저장하지 못하면 순서를 되돌리고 실패한다. */
@@ -50,7 +50,7 @@ export function SitePanel({sites, current, onConnected, onRemoved, onReorder}: P
   const toList = () => setView({kind: "list"});
 
   if (view.kind === "site") {
-    return <SiteDetail site={view.site} viewing={view.site.id === current.id} onBack={toList} onReconnect={() => setView({kind: "reconnect", site: view.site})}
+    return <SiteDetail site={view.site} viewing={view.site.id === current?.id} onBack={toList} onReconnect={() => setView({kind: "reconnect", site: view.site})}
       onRemoved={() => { toList(); onRemoved(); }} />;
   }
   if (view.kind === "list") return <SiteList sites={sites} current={current} onOpen={(site) => setView({kind: "site", site})} onAdd={() => setView({kind: "add"})} onReorder={onReorder} />;
@@ -161,13 +161,13 @@ function SiteList({sites, current, onOpen, onAdd, onReorder}: ListProps) {
               )}
               <Button variant="ghost" className="min-w-0 flex-1 justify-start gap-2 px-2" title={site.origin} onClick={() => onOpen(site)}>
                 <span className="min-w-0 truncate font-mono">{hostOf(site)}</span>
-                {site.id === current.id && <Viewing />}
+                {site.id === current?.id && <Viewing />}
                 <ChevronRightIcon className="ml-auto text-muted-foreground" />
               </Button>
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-muted-foreground" role="status">찾는 사이트가 없습니다.</p>}
+      ) : sites.length > 0 && <p className="text-sm text-muted-foreground" role="status">찾는 사이트가 없습니다.</p>}
     </>
   );
 }

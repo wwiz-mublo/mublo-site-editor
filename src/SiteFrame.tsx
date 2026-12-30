@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useRef, useState, type ReactNode} from "react";
 import {MonitorIcon, MousePointerClickIcon, RotateCwIcon, SmartphoneIcon, TabletIcon} from "lucide-react";
 import {placeSiteView, reloadSiteView} from "./api";
 import {Badge} from "@/components/ui/badge";
@@ -26,13 +26,15 @@ interface Props {
   picking: boolean;
   onPickingChange: (picking: boolean) => void;
   canPick: boolean;
+  /** 연결한 사이트가 없을 때 사이트 자리에 놓을 것 */
+  children?: ReactNode;
 }
 
 /**
  * 사이트 웹뷰가 놓일 자리. 웹뷰는 앱 화면 위에 따로 그려지므로
  * 이 자리 위로 목록이나 대화상자를 띄우면 가려진다. 그런 것은 양옆 구획에 둔다.
  */
-export function SiteFrame({visible, onShown, loading, preview, picking, onPickingChange, canPick}: Props) {
+export function SiteFrame({visible, onShown, loading, preview, picking, onPickingChange, canPick, children}: Props) {
   const slot = useRef<HTMLDivElement>(null);
   const shown = useRef(onShown);
   shown.current = onShown;
@@ -68,7 +70,7 @@ export function SiteFrame({visible, onShown, loading, preview, picking, onPickin
             <ToggleGroupItem value="before">변경 전</ToggleGroupItem>
             <ToggleGroupItem value="after">변경 후</ToggleGroupItem>
           </ToggleGroup>
-        ) : (
+        ) : !children && (
           <Badge variant="secondary">운영 화면</Badge>
         )}
         {loading && <Spinner aria-label="화면을 여는 중" className="text-muted-foreground" />}
@@ -77,16 +79,18 @@ export function SiteFrame({visible, onShown, loading, preview, picking, onPickin
             <MousePointerClickIcon data-icon="inline-start" />
             블록 고르기
           </Toggle>
-          <ToggleGroup aria-label="기기" variant="outline" size="sm" spacing={0} value={[device]} onValueChange={([value]) => value && setDevice(value as Device)}>
+          <ToggleGroup aria-label="기기" disabled={Boolean(children)} variant="outline" size="sm" spacing={0} value={[device]} onValueChange={([value]) => value && setDevice(value as Device)}>
             {devices.map(({id, label, icon: Icon}) => (
               <ToggleGroupItem key={id} value={id} aria-label={label} title={label}><Icon /></ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <Button variant="ghost" size="icon-sm" aria-label="새로고침" title="새로고침" onClick={() => void reloadSiteView()}><RotateCwIcon /></Button>
+          <Button variant="ghost" size="icon-sm" aria-label="새로고침" title="새로고침" disabled={Boolean(children)} onClick={() => void reloadSiteView()}><RotateCwIcon /></Button>
         </div>
       </div>
       <section className="island dots col-start-2 row-start-2 overflow-hidden" aria-label="사이트 화면">
-        <div ref={slot} className="mx-auto h-full max-w-full bg-card ring-1 ring-border" style={{width: device === "pc" ? "100%" : target}} />
+        {children
+          ? <div className="flex h-full overflow-y-auto p-4">{children}</div>
+          : <div ref={slot} className="mx-auto h-full max-w-full bg-card ring-1 ring-border" style={{width: device === "pc" ? "100%" : target}} />}
       </section>
     </>
   );

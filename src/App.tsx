@@ -1,15 +1,15 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {listSites, reorderSites, toAppError, type AppError, type Site} from "./api";
-import {ConnectForm} from "./ConnectForm";
 import {ErrorNotice} from "./ErrorNotice";
 import {Brand, WindowControls} from "./TitleBar";
 import {useUpdate} from "./UpdatePanel";
+import {Welcome} from "./Welcome";
 import {Workspace} from "./Workspace";
 
 /** 마지막에 보던 사이트. 다음에 켤 때 연다. */
 const SITE_KEY = "app.site";
 
-/** 사이트를 열기 전의 화면 */
+/** 목록을 읽지 못했을 때의 화면 */
 function Plain({children}: {children: ReactNode}) {
   return (
     <div className="grid h-screen grid-rows-[auto_minmax(0,1fr)] gap-2 p-2">
@@ -58,12 +58,5 @@ export function App() {
       <Workspace key={site.id} site={site} sites={sites} update={update} onSelectSite={setCurrent} onSitesChanged={() => void load()} onReorderSites={reorder} />
     );
   }
-  return (
-    <Plain>
-      <section className="island flex w-full max-w-md flex-col gap-2 p-6">
-        <h1 className="text-lg font-semibold">사이트 연결</h1>
-        <ConnectForm onConnected={(connected) => void load(connected.id)} />
-      </section>
-    </Plain>
-  );
+  return <Welcome update={update} onConnected={(connected) => void load(connected.id)} />;
 }
